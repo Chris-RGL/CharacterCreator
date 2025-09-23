@@ -1,79 +1,79 @@
 fileFormatVersion: 2
-guid: 5dcc2c27b86d34849906b70f7f7b0d87
+guid: aa2e9472aec6a504a92477681b0d4e00
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1228027223259640180
-    second: 3frame_character_torso 1_0
+      213: 8118157475760043873
+    second: 3frame_character_torso_custom_0
   - first:
-      213: 2156189435381355019
-    second: 3frame_character_torso 1_1
+      213: -5366459955031311536
+    second: 3frame_character_torso_custom_1
   - first:
-      213: 126988447468219864
-    second: 3frame_character_torso 1_2
+      213: -4405276598575039212
+    second: 3frame_character_torso_custom_2
   - first:
-      213: 1543834547813010871
-    second: 3frame_character_torso 1_3
+      213: -2282852195879336498
+    second: 3frame_character_torso_custom_3
   - first:
-      213: 8684036535812177004
-    second: 3frame_character_torso 1_4
+      213: -1146644068382241318
+    second: 3frame_character_torso_custom_4
   - first:
-      213: -6321977753706674518
-    second: 3frame_character_torso 1_5
+      213: 9220029834039364725
+    second: 3frame_character_torso_custom_5
   - first:
-      213: -2076933042972469696
-    second: 3frame_character_torso 1_6
+      213: 7067561968146873112
+    second: 3frame_character_torso_custom_6
   - first:
-      213: -6961742405410675642
-    second: 3frame_character_torso 1_7
+      213: 7593181318855869692
+    second: 3frame_character_torso_custom_7
   - first:
-      213: 3679011447350704145
-    second: 3frame_character_torso 1_8
+      213: -6583684741786314222
+    second: 3frame_character_torso_custom_8
   - first:
-      213: -5422018857669042723
-    second: 3frame_character_torso 1_9
+      213: -1372628620339270584
+    second: 3frame_character_torso_custom_9
   - first:
-      213: 6349904932542419872
-    second: 3frame_character_torso 1_10
+      213: 4368491177157629753
+    second: 3frame_character_torso_custom_10
   - first:
-      213: 7098668852718020663
-    second: 3frame_character_torso 1_11
+      213: 3086479600771887857
+    second: 3frame_character_torso_custom_11
   - first:
-      213: 4456619913215669110
-    second: 3frame_character_torso 1_12
+      213: 6132375881774680042
+    second: 3frame_character_torso_custom_12
   - first:
-      213: 9064989311866445532
-    second: 3frame_character_torso 1_13
+      213: 504262309980026440
+    second: 3frame_character_torso_custom_13
   - first:
-      213: -7159517098720383730
-    second: 3frame_character_torso 1_14
+      213: 7035705398988257610
+    second: 3frame_character_torso_custom_14
   - first:
-      213: -5296277367211860508
-    second: 3frame_character_torso 1_15
+      213: 5031846967422227982
+    second: 3frame_character_torso_custom_15
   - first:
-      213: -7733577731429196166
-    second: 3frame_character_torso 1_16
+      213: 3282185662996861273
+    second: 3frame_character_torso_custom_16
   - first:
-      213: 3787818525890769537
-    second: 3frame_character_torso 1_17
+      213: -6070587756040436995
+    second: 3frame_character_torso_custom_17
   - first:
-      213: -3112863702392559079
-    second: 3frame_character_torso 1_18
+      213: -957479348442482626
+    second: 3frame_character_torso_custom_18
   - first:
-      213: -157765763295880174
-    second: 3frame_character_torso 1_19
+      213: -3815953664167834558
+    second: 3frame_character_torso_custom_19
   - first:
-      213: -6894237873103649539
-    second: 3frame_character_torso 1_20
+      213: -42509288707349301
+    second: 3frame_character_torso_custom_20
   - first:
-      213: -6071755120341197283
-    second: 3frame_character_torso 1_21
+      213: -4074539811559438267
+    second: 3frame_character_torso_custom_21
   - first:
-      213: -852449651405856599
-    second: 3frame_character_torso 1_22
+      213: 5438447406499961077
+    second: 3frame_character_torso_custom_22
   - first:
-      213: 4231074916745153824
-    second: 3frame_character_torso 1_23
+      213: -6002023482464288840
+    second: 3frame_character_torso_custom_23
   externalObjects: {}
   serializedVersion: 11
   mipmaps:
@@ -175,7 +175,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 3frame_character_torso 1_0
+      name: 3frame_character_torso_custom_0
       rect:
         serializedVersion: 2
         x: 2
@@ -189,14 +189,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 47176e0d044da0110800000000000000
-      internalID: 1228027223259640180
+      spriteID: 167fb5d563d79a070800000000000000
+      internalID: 8118157475760043873
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_1
+      name: 3frame_character_torso_custom_1
       rect:
         serializedVersion: 2
         x: 18
@@ -210,14 +210,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b021b541ed25ced10800000000000000
-      internalID: 2156189435381355019
+      spriteID: 05bfff68a118685b0800000000000000
+      internalID: -5366459955031311536
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_2
+      name: 3frame_character_torso_custom_2
       rect:
         serializedVersion: 2
         x: 35
@@ -231,14 +231,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8ddebe5f15723c100800000000000000
-      internalID: 126988447468219864
+      spriteID: 41df79416405dd2c0800000000000000
+      internalID: -4405276598575039212
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_3
+      name: 3frame_character_torso_custom_3
       rect:
         serializedVersion: 2
         x: 51
@@ -252,14 +252,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7bdce56775dcc6510800000000000000
-      internalID: 1543834547813010871
+      spriteID: ec544edd50ea150e0800000000000000
+      internalID: -2282852195879336498
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_4
+      name: 3frame_character_torso_custom_4
       rect:
         serializedVersion: 2
         x: 69
@@ -273,14 +273,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c6c39952835e38870800000000000000
-      internalID: 8684036535812177004
+      spriteID: add84448b4d4610f0800000000000000
+      internalID: -1146644068382241318
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_5
+      name: 3frame_character_torso_custom_5
       rect:
         serializedVersion: 2
         x: 85
@@ -294,14 +294,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aa644607ab2d348a0800000000000000
-      internalID: -6321977753706674518
+      spriteID: 57c8b64c84024ff70800000000000000
+      internalID: 9220029834039364725
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_6
+      name: 3frame_character_torso_custom_6
       rect:
         serializedVersion: 2
         x: 101
@@ -315,14 +315,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 046da57c6604d23e0800000000000000
-      internalID: -2076933042972469696
+      spriteID: 81b747b1a26051260800000000000000
+      internalID: 7067561968146873112
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_7
+      name: 3frame_character_torso_custom_7
       rect:
         serializedVersion: 2
         x: 117
@@ -336,14 +336,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 64429bbca2ce26f90800000000000000
-      internalID: -6961742405410675642
+      spriteID: cf44989dd26606960800000000000000
+      internalID: 7593181318855869692
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_8
+      name: 3frame_character_torso_custom_8
       rect:
         serializedVersion: 2
         x: 133
@@ -357,14 +357,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1183feb4b697e0330800000000000000
-      internalID: 3679011447350704145
+      spriteID: 21adaa4fb9d02a4a0800000000000000
+      internalID: -6583684741786314222
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_9
+      name: 3frame_character_torso_custom_9
       rect:
         serializedVersion: 2
         x: 147
@@ -378,14 +378,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dddda27739e11c4b0800000000000000
-      internalID: -5422018857669042723
+      spriteID: 84ca424da8173fce0800000000000000
+      internalID: -1372628620339270584
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_10
+      name: 3frame_character_torso_custom_10
       rect:
         serializedVersion: 2
         x: 162
@@ -399,14 +399,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0a311b594e46f1850800000000000000
-      internalID: 6349904932542419872
+      spriteID: 93798e2949fff9c30800000000000000
+      internalID: 4368491177157629753
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_11
+      name: 3frame_character_torso_custom_11
       rect:
         serializedVersion: 2
         x: 178
@@ -420,14 +420,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 738236016b9838260800000000000000
-      internalID: 7098668852718020663
+      spriteID: 1f27f7218d065da20800000000000000
+      internalID: 3086479600771887857
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_12
+      name: 3frame_character_torso_custom_12
       rect:
         serializedVersion: 2
         x: 2
@@ -441,14 +441,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 673f62ae23819dd30800000000000000
-      internalID: 4456619913215669110
+      spriteID: ae74a5eaf539a1550800000000000000
+      internalID: 6132375881774680042
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_13
+      name: 3frame_character_torso_custom_13
       rect:
         serializedVersion: 2
         x: 18
@@ -462,14 +462,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cde138230cf4dcd70800000000000000
-      internalID: 9064989311866445532
+      spriteID: 8463af336ef7ff600800000000000000
+      internalID: 504262309980026440
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_14
+      name: 3frame_character_torso_custom_14
       rect:
         serializedVersion: 2
         x: 35
@@ -483,14 +483,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e0daf67a12944ac90800000000000000
-      internalID: -7159517098720383730
+      spriteID: a493efa98c8d3a160800000000000000
+      internalID: 7035705398988257610
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_15
+      name: 3frame_character_torso_custom_15
       rect:
         serializedVersion: 2
         x: 51
@@ -504,14 +504,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4ed556f9bc7df76b0800000000000000
-      internalID: -5296277367211860508
+      spriteID: e0614513826b4d540800000000000000
+      internalID: 5031846967422227982
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_16
+      name: 3frame_character_torso_custom_16
       rect:
         serializedVersion: 2
         x: 69
@@ -525,14 +525,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a7e9a4b0700dca490800000000000000
-      internalID: -7733577731429196166
+      spriteID: 951dec1887aac8d20800000000000000
+      internalID: 3282185662996861273
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_17
+      name: 3frame_character_torso_custom_17
       rect:
         serializedVersion: 2
         x: 85
@@ -546,14 +546,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 182fc5d61e8019430800000000000000
-      internalID: 3787818525890769537
+      spriteID: df2cf576990f0cba0800000000000000
+      internalID: -6070587756040436995
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_18
+      name: 3frame_character_torso_custom_18
       rect:
         serializedVersion: 2
         x: 101
@@ -567,14 +567,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 91a2fa094f2ecc4d0800000000000000
-      internalID: -3112863702392559079
+      spriteID: e3830540b9956b2f0800000000000000
+      internalID: -957479348442482626
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_19
+      name: 3frame_character_torso_custom_19
       rect:
         serializedVersion: 2
         x: 117
@@ -588,14 +588,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 21cd709cfd08fcdf0800000000000000
-      internalID: -157765763295880174
+      spriteID: 24c0de73c520b0bc0800000000000000
+      internalID: -3815953664167834558
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_20
+      name: 3frame_character_torso_custom_20
       rect:
         serializedVersion: 2
         x: 133
@@ -609,14 +609,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: df4cc908e2fb250a0800000000000000
-      internalID: -6894237873103649539
+      spriteID: bc4a1f2f60af86ff0800000000000000
+      internalID: -42509288707349301
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_21
+      name: 3frame_character_torso_custom_21
       rect:
         serializedVersion: 2
         x: 147
@@ -630,14 +630,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d1e57e833eaccbba0800000000000000
-      internalID: -6071755120341197283
+      spriteID: 54800d411a35477c0800000000000000
+      internalID: -4074539811559438267
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_22
+      name: 3frame_character_torso_custom_22
       rect:
         serializedVersion: 2
         x: 162
@@ -651,14 +651,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9a06c0bfe8d7b24f0800000000000000
-      internalID: -852449651405856599
+      spriteID: 5f813122a1f397b40800000000000000
+      internalID: 5438447406499961077
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso 1_23
+      name: 3frame_character_torso_custom_23
       rect:
         serializedVersion: 2
         x: 178
@@ -672,8 +672,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02d09a6383cc7ba30800000000000000
-      internalID: 4231074916745153824
+      spriteID: 8bfb92a517784bca0800000000000000
+      internalID: -6002023482464288840
       vertices: []
       indices: 
       edges: []
