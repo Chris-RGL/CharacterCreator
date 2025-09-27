@@ -67,12 +67,20 @@ InitTestScene*.unity*
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 
-# --- Firebase specific ignores ---
+# ==============================
+# Firebase Specific Ignores
+# ==============================
 
-# Firebase config files (API keys – keep out of public repos!)
+# Firebase config files (keep out of public repos)
 google-services.json
 GoogleService-Info.plist
 
 # Firebase generated plugin folders (can be regenerated via Unity Package Manager)
-Assets/Plugins/Firebase/
+Assets/Firebase/Plugins/
 Assets/Firebase/Editor/
+
+# Optional: Ignore specific platform plugin binaries
+Assets/Firebase/Plugins/x86_64/
+Assets/Firebase/Plugins/arm64/
+Assets/Firebase/Plugins/x86/
+Assets/Firebase/Plugins/armv7/
