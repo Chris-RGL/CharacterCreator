@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/FirebaseLogin.unity
+    guid: 1539b6378d8dfdf44a2c45994ee2a50b
+  - enabled: 1
     path: Assets/Scenes/CharacterCreator.unity
     guid: 2cda990e2423bbf4892e6590ba056729
   - enabled: 1
