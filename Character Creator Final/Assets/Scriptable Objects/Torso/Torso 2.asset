@@ -12,14 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Torso 2
   m_EditorClassIdentifier: 
-  bodyPartName: UO Shirt
+  bodyPartName: Duck Shirt
   bodyPartAnimationID: 2
   allBodyPartAnimations:
-  - {fileID: 7400000, guid: eccd2704ddaa5a74b8d42932fe438999, type: 2}
-  - {fileID: 7400000, guid: 79328a4bb45834047ac9bb18c39708e4, type: 2}
-  - {fileID: 7400000, guid: 34a19a2824e6e664d8ea42917d54d0d7, type: 2}
-  - {fileID: 7400000, guid: eccd2704ddaa5a74b8d42932fe438999, type: 2}
-  - {fileID: 7400000, guid: 2f5e9f9e140eba14c80db8b440a993b1, type: 2}
-  - {fileID: 7400000, guid: f76bcfa0bc96c7f4a9e79570e3fd44c4, type: 2}
-  - {fileID: 7400000, guid: 070c082b521777e45b2fa76123b28076, type: 2}
-  - {fileID: 7400000, guid: a212321da312dcd488182284f84b778f, type: 2}
+  - {fileID: 7400000, guid: a30b381a0a0919c43bce052eef20523c, type: 2}

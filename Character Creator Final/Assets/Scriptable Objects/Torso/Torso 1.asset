@@ -15,7 +15,7 @@ MonoBehaviour:
   bodyPartName: Green Shirt
   bodyPartAnimationID: 1
   allBodyPartAnimations:
-  - {fileID: 7400000, guid: 6d3a7adfcdc562347aebefc1ff5ecc7b, type: 2}
+  - {fileID: 7400000, guid: eccd2704ddaa5a74b8d42932fe438999, type: 2}
   - {fileID: 7400000, guid: 01935b24bcbdc354cb283cacf2e175ac, type: 2}
   - {fileID: 7400000, guid: 473a4d9153c614d4790868cf56bd2e2c, type: 2}
   - {fileID: 7400000, guid: cde36def85458514b8a3a06a6b1955d5, type: 2}

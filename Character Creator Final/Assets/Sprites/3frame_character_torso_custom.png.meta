@@ -4,76 +4,76 @@ TextureImporter:
   internalIDToNameTable:
   - first:
       213: 8118157475760043873
-    second: 3frame_character_torso_custom_0
+    second: 3frame_character_torso_24
   - first:
       213: -5366459955031311536
-    second: 3frame_character_torso_custom_1
+    second: 3frame_character_torso_25
   - first:
       213: -4405276598575039212
-    second: 3frame_character_torso_custom_2
+    second: 3frame_character_torso_26
   - first:
       213: -2282852195879336498
-    second: 3frame_character_torso_custom_3
+    second: 3frame_character_torso_27
   - first:
       213: -1146644068382241318
-    second: 3frame_character_torso_custom_4
+    second: 3frame_character_torso_28
   - first:
       213: 9220029834039364725
-    second: 3frame_character_torso_custom_5
+    second: 3frame_character_torso_29
   - first:
       213: 7067561968146873112
-    second: 3frame_character_torso_custom_6
+    second: 3frame_character_torso_30
   - first:
       213: 7593181318855869692
-    second: 3frame_character_torso_custom_7
+    second: 3frame_character_torso_31
   - first:
       213: -6583684741786314222
-    second: 3frame_character_torso_custom_8
+    second: 3frame_character_torso_32
   - first:
       213: -1372628620339270584
-    second: 3frame_character_torso_custom_9
+    second: 3frame_character_torso_33
   - first:
       213: 4368491177157629753
-    second: 3frame_character_torso_custom_10
+    second: 3frame_character_torso_34
   - first:
       213: 3086479600771887857
-    second: 3frame_character_torso_custom_11
+    second: 3frame_character_torso_35
   - first:
       213: 6132375881774680042
-    second: 3frame_character_torso_custom_12
+    second: 3frame_character_torso_36
   - first:
       213: 504262309980026440
-    second: 3frame_character_torso_custom_13
+    second: 3frame_character_torso_37
   - first:
       213: 7035705398988257610
-    second: 3frame_character_torso_custom_14
+    second: 3frame_character_torso_38
   - first:
       213: 5031846967422227982
-    second: 3frame_character_torso_custom_15
+    second: 3frame_character_torso_39
   - first:
       213: 3282185662996861273
-    second: 3frame_character_torso_custom_16
+    second: 3frame_character_torso_40
   - first:
       213: -6070587756040436995
-    second: 3frame_character_torso_custom_17
+    second: 3frame_character_torso_41
   - first:
       213: -957479348442482626
-    second: 3frame_character_torso_custom_18
+    second: 3frame_character_torso_42
   - first:
       213: -3815953664167834558
-    second: 3frame_character_torso_custom_19
+    second: 3frame_character_torso_43
   - first:
       213: -42509288707349301
-    second: 3frame_character_torso_custom_20
+    second: 3frame_character_torso_44
   - first:
       213: -4074539811559438267
-    second: 3frame_character_torso_custom_21
+    second: 3frame_character_torso_45
   - first:
       213: 5438447406499961077
-    second: 3frame_character_torso_custom_22
+    second: 3frame_character_torso_46
   - first:
       213: -6002023482464288840
-    second: 3frame_character_torso_custom_23
+    second: 3frame_character_torso_47
   externalObjects: {}
   serializedVersion: 11
   mipmaps:
@@ -175,15 +175,15 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_0
+      name: 3frame_character_torso_24
       rect:
         serializedVersion: 2
-        x: 2
-        y: 41
-        width: 11
-        height: 6
+        x: 0
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -196,15 +196,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_1
+      name: 3frame_character_torso_25
       rect:
         serializedVersion: 2
-        x: 18
-        y: 41
-        width: 12
-        height: 7
+        x: 16
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -217,15 +217,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_2
+      name: 3frame_character_torso_26
       rect:
         serializedVersion: 2
-        x: 35
-        y: 41
-        width: 10
-        height: 6
+        x: 32
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -238,15 +238,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_3
+      name: 3frame_character_torso_27
       rect:
         serializedVersion: 2
-        x: 51
-        y: 41
-        width: 8
-        height: 6
+        x: 48
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -259,15 +259,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_4
+      name: 3frame_character_torso_28
       rect:
         serializedVersion: 2
-        x: 69
-        y: 41
-        width: 6
-        height: 6
+        x: 64
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -280,15 +280,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_5
+      name: 3frame_character_torso_29
       rect:
         serializedVersion: 2
-        x: 85
-        y: 41
-        width: 7
-        height: 5
+        x: 80
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -301,15 +301,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_6
+      name: 3frame_character_torso_30
       rect:
         serializedVersion: 2
-        x: 101
-        y: 41
-        width: 8
-        height: 6
+        x: 96
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -322,15 +322,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_7
+      name: 3frame_character_torso_31
       rect:
         serializedVersion: 2
-        x: 117
-        y: 41
-        width: 6
-        height: 6
+        x: 112
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -343,15 +343,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_8
+      name: 3frame_character_torso_32
       rect:
         serializedVersion: 2
-        x: 133
-        y: 41
-        width: 7
-        height: 5
+        x: 128
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -364,15 +364,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_9
+      name: 3frame_character_torso_33
       rect:
         serializedVersion: 2
-        x: 147
-        y: 41
-        width: 11
-        height: 6
+        x: 144
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -385,15 +385,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_10
+      name: 3frame_character_torso_34
       rect:
         serializedVersion: 2
-        x: 162
-        y: 41
-        width: 12
-        height: 7
+        x: 160
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -406,15 +406,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_11
+      name: 3frame_character_torso_35
       rect:
         serializedVersion: 2
-        x: 178
-        y: 41
-        width: 11
-        height: 6
+        x: 176
+        y: 32
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -427,15 +427,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_12
+      name: 3frame_character_torso_36
       rect:
         serializedVersion: 2
-        x: 2
-        y: 9
-        width: 11
-        height: 7
+        x: 0
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -448,15 +448,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_13
+      name: 3frame_character_torso_37
       rect:
         serializedVersion: 2
-        x: 18
-        y: 9
-        width: 12
-        height: 7
+        x: 16
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -469,15 +469,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_14
+      name: 3frame_character_torso_38
       rect:
         serializedVersion: 2
-        x: 35
-        y: 9
-        width: 10
-        height: 6
+        x: 32
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -490,15 +490,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_15
+      name: 3frame_character_torso_39
       rect:
         serializedVersion: 2
-        x: 51
-        y: 9
-        width: 8
-        height: 6
+        x: 48
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -511,15 +511,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_16
+      name: 3frame_character_torso_40
       rect:
         serializedVersion: 2
-        x: 69
-        y: 9
-        width: 6
-        height: 6
+        x: 64
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -532,15 +532,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_17
+      name: 3frame_character_torso_41
       rect:
         serializedVersion: 2
-        x: 85
-        y: 9
-        width: 7
-        height: 5
+        x: 80
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -553,15 +553,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_18
+      name: 3frame_character_torso_42
       rect:
         serializedVersion: 2
-        x: 101
-        y: 9
-        width: 8
-        height: 6
+        x: 96
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -574,15 +574,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_19
+      name: 3frame_character_torso_43
       rect:
         serializedVersion: 2
-        x: 117
-        y: 9
-        width: 6
-        height: 6
+        x: 112
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -595,15 +595,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_20
+      name: 3frame_character_torso_44
       rect:
         serializedVersion: 2
-        x: 133
-        y: 9
-        width: 7
-        height: 5
+        x: 128
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -616,15 +616,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_21
+      name: 3frame_character_torso_45
       rect:
         serializedVersion: 2
-        x: 147
-        y: 9
-        width: 11
-        height: 6
+        x: 144
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -637,15 +637,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_22
+      name: 3frame_character_torso_46
       rect:
         serializedVersion: 2
-        x: 162
-        y: 9
-        width: 12
-        height: 7
+        x: 160
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -658,15 +658,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3frame_character_torso_custom_23
+      name: 3frame_character_torso_47
       rect:
         serializedVersion: 2
-        x: 178
-        y: 9
-        width: 11
-        height: 6
+        x: 176
+        y: 0
+        width: 16
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
