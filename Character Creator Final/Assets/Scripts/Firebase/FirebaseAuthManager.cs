@@ -26,6 +26,12 @@ public class FirebaseAuthManager : MonoBehaviour
     public InputField passwordRegisterField;
     public InputField confirmPasswordRegisterField;
 
+    // Message Display
+    [Space]
+    [Header("Message Display")]
+    public GameObject messagePanel;
+    public Text messageText;
+
     private void Awake()
     {
         // Check that all of the necessary dependencies for firebase are present on the system
@@ -39,7 +45,7 @@ public class FirebaseAuthManager : MonoBehaviour
             }
             else
             {
-                Debug.LogError("Could not resolve all firebase dependencies: " + dependencyStatus);
+                ShowMessage("Could not resolve all firebase dependencies: " + dependencyStatus);
             }
         });
     }
@@ -81,6 +87,19 @@ public class FirebaseAuthManager : MonoBehaviour
 
     private IEnumerator LoginAsync(string email, string password)
     {
+        // Validate input fields before attempting login
+        if (string.IsNullOrEmpty(email))
+        {
+            ShowMessage("Email field is empty");
+            yield break;
+        }
+
+        if (string.IsNullOrEmpty(password))
+        {
+            ShowMessage("Password field is empty");
+            yield break;
+        }
+
         var loginTask = auth.SignInWithEmailAndPasswordAsync(email, password);
 
         yield return new WaitUntil(() => loginTask.IsCompleted);
@@ -91,7 +110,6 @@ public class FirebaseAuthManager : MonoBehaviour
 
             FirebaseException firebaseException = loginTask.Exception.GetBaseException() as FirebaseException;
             AuthError authError = (AuthError)firebaseException.ErrorCode;
-
 
             string failedMessage = "Login Failed! Because ";
 
@@ -109,18 +127,21 @@ public class FirebaseAuthManager : MonoBehaviour
                 case AuthError.MissingPassword:
                     failedMessage += "Password is missing";
                     break;
+                case AuthError.UserNotFound:
+                    failedMessage = "No user found";
+                    break;
                 default:
                     failedMessage = "Login Failed";
                     break;
             }
 
-            Debug.Log(failedMessage);
+            ShowMessage(failedMessage);
         }
         else
         {
             user = loginTask.Result.User;
 
-            Debug.LogFormat("{0} You Are Successfully Logged In", user.DisplayName);
+            ShowMessage($"{user.DisplayName}, You Are Successfully Logged In");
 
             References.userName = user.DisplayName;
             UnityEngine.SceneManagement.SceneManager.LoadScene("CharacterCreator");
@@ -136,15 +157,18 @@ public class FirebaseAuthManager : MonoBehaviour
     {
         if (name == "")
         {
-            Debug.LogError("User Name is empty");
+            ShowMessage("User Name is empty");
+            yield break;
         }
         else if (email == "")
         {
-            Debug.LogError("email field is empty");
+            ShowMessage("Email field is empty");
+            yield break;
         }
         else if (passwordRegisterField.text != confirmPasswordRegisterField.text)
         {
-            Debug.LogError("Password does not match");
+            ShowMessage("Password does not match");
+            yield break;
         }
         else
         {
@@ -159,7 +183,7 @@ public class FirebaseAuthManager : MonoBehaviour
                 FirebaseException firebaseException = registerTask.Exception.GetBaseException() as FirebaseException;
                 AuthError authError = (AuthError)firebaseException.ErrorCode;
 
-                string failedMessage = "Registration Failed! Becuase ";
+                string failedMessage = "Registration Failed! Because ";
                 switch (authError)
                 {
                     case AuthError.InvalidEmail:
@@ -179,7 +203,7 @@ public class FirebaseAuthManager : MonoBehaviour
                         break;
                 }
 
-                Debug.Log(failedMessage);
+                ShowMessage(failedMessage);
             }
             else
             {
@@ -202,8 +226,7 @@ public class FirebaseAuthManager : MonoBehaviour
                     FirebaseException firebaseException = updateProfileTask.Exception.GetBaseException() as FirebaseException;
                     AuthError authError = (AuthError)firebaseException.ErrorCode;
 
-
-                    string failedMessage = "Profile update Failed! Becuase ";
+                    string failedMessage = "Profile update Failed! Because ";
                     switch (authError)
                     {
                         case AuthError.InvalidEmail:
@@ -223,14 +246,42 @@ public class FirebaseAuthManager : MonoBehaviour
                             break;
                     }
 
-                    Debug.Log(failedMessage);
+                    ShowMessage(failedMessage);
                 }
                 else
                 {
-                    Debug.Log("Registration Sucessful Welcome " + user.DisplayName);
+                    ShowMessage("Registration Successful! Welcome " + user.DisplayName);
                     UIManager.Instance.OpenLoginPanel();
                 }
             }
         }
+    }
+
+    // Method to display messages in UI
+    private void ShowMessage(string message)
+    {
+        if (messagePanel != null)
+            messagePanel.SetActive(true);
+
+        if (messageText != null)
+            messageText.text = message;
+
+        // Optional: Auto-hide message after a delay
+        StartCoroutine(HideMessageAfterDelay(3f));
+    }
+
+    // Optional: Method to hide message after delay
+    private IEnumerator HideMessageAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (messagePanel != null)
+            messagePanel.SetActive(false);
+    }
+
+    // Public method to manually close the message
+    public void CloseMessage()
+    {
+        if (messagePanel != null)
+            messagePanel.SetActive(false);
     }
 }
