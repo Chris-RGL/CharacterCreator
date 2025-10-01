@@ -13,6 +13,10 @@ public class SO_BodyPart : ScriptableObject
     public string bodyPartName;
     public int bodyPartAnimationID;
 
+    [Header("Tooltip Information")]
+    [TextArea(2, 4)]
+    public string bodyPartDescription = "";
+
     // List Containing All Body Part Animations
     public List<AnimationClip> allBodyPartAnimations = new List<AnimationClip>();
 }

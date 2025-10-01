@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Duck Shirt
   bodyPartAnimationID: 2
+  bodyPartDescription: This shirt was given to UO students who initially joined the
+    Resu-Me app
   allBodyPartAnimations:
   - {fileID: 7400000, guid: a30b381a0a0919c43bce052eef20523c, type: 2}
   - {fileID: 7400000, guid: ab4d62146797fa44c9621755fa58d51b, type: 2}

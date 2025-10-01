@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Blue Jeans
   bodyPartAnimationID: 1
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: e1d9d9659405c4b49a6573decb8fcfbb, type: 2}
   - {fileID: 7400000, guid: 0b671657d0236e846b6b0ca473079f17, type: 2}

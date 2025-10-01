@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Red Shirt
   bodyPartAnimationID: 0
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 6ad56b1ec95443a40991fb65b28e3778, type: 2}
   - {fileID: 7400000, guid: 9f1a04a5f7c60da4e88677b6c043856a, type: 2}

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Beaver Shirt
   bodyPartAnimationID: 3
+  bodyPartDescription: This shirt was given to OSU students who initially joined
+    the Resu-Me app
   allBodyPartAnimations:
   - {fileID: 7400000, guid: d9b66f4bd4e9b674a80e322e2d502cb0, type: 2}
   - {fileID: 7400000, guid: c80c7c33627adb74a943949a0cab687e, type: 2}

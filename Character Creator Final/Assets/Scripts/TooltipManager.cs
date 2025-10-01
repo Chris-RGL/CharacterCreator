@@ -1,13 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class TooltipManager : MonoBehaviour
 {
     public static TooltipManager _instance;
 
-    public TextMeshProUGUI textcomponent;
+    public Text textcomponent;
 
     private void Awake()
     {
@@ -30,7 +31,7 @@ public class TooltipManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        transform.position = Input.mousePosition;
+       // transform.position = Input.mousePosition;
     }
 
     public void SetAndShowToolTip(string message)
