@@ -16,3 +16,6 @@ MonoBehaviour:
   bodyPartAnimationID: 2
   allBodyPartAnimations:
   - {fileID: 7400000, guid: a30b381a0a0919c43bce052eef20523c, type: 2}
+  - {fileID: 7400000, guid: ab4d62146797fa44c9621755fa58d51b, type: 2}
+  - {fileID: 7400000, guid: 50372adcade4f0f4cbc6697e4982c0e8, type: 2}
+  - {fileID: 7400000, guid: 8d301c8e795a92542a33e7cf6f3ca05b, type: 2}
