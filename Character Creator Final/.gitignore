@@ -68,19 +68,66 @@ InitTestScene*.unity*
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
 
 # ==============================
-# Firebase Specific Ignores
+# Firebase WebGL Specific Ignores
 # ==============================
 
-# Firebase config files (keep out of public repos)
+# Old Firebase Unity SDK files (if any remain)
 google-services.json
 GoogleService-Info.plist
+Assets/Firebase/
+Assets/Plugins/Firebase/
 
-# Firebase generated plugin folders (can be regenerated via Unity Package Manager)
-Assets/Firebase/Plugins/
-Assets/Firebase/Editor/
+# WebGL Build Output
+*.build.js
+*.build.js.gz
+*.data.gz
+*.wasm.gz
+*.framework.js.gz
 
-# Optional: Ignore specific platform plugin binaries
-Assets/Firebase/Plugins/x86_64/
-Assets/Firebase/Plugins/arm64/
-Assets/Firebase/Plugins/x86/
-Assets/Firebase/Plugins/armv7/
+# WebGL Template - Firebase Config
+# NOTE: The index.html contains Firebase API keys
+# For public repos: Consider moving config to a separate ignored file
+# For private repos: Can track index.html since Firebase uses security rules
+# Uncomment the next line if you want to ignore the template entirely:
+# Assets/WebGLTemplates/FirebaseTemplate/index.html
+
+# If using a separate config file (recommended for teams):
+Assets/WebGLTemplates/*/firebase-config.js
+Assets/WebGLTemplates/*/firebase-credentials.js
+
+# ==============================
+# OS Specific
+# ==============================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db.meta
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+.directory
+
+# ==============================
+# IDE Specific
+# ==============================
+
+# Visual Studio Code
+.vscode/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+*.sln.iml
