@@ -75,7 +75,7 @@ TextureImporter:
       213: -6002023482464288840
     second: 3frame_character_torso_47
   externalObjects: {}
-  serializedVersion: 11
+  serializedVersion: 12
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -96,6 +96,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -134,6 +135,7 @@ TextureImporter:
   textureFormatSet: 0
   ignorePngGamma: 0
   applyGammaDecoding: 0
+  cookieLightType: 1
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
@@ -688,6 +690,31 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
+    nameFileIdTable:
+      3frame_character_torso_24: 8118157475760043873
+      3frame_character_torso_25: -5366459955031311536
+      3frame_character_torso_26: -4405276598575039212
+      3frame_character_torso_27: -2282852195879336498
+      3frame_character_torso_28: -1146644068382241318
+      3frame_character_torso_29: 9220029834039364725
+      3frame_character_torso_30: 7067561968146873112
+      3frame_character_torso_31: 7593181318855869692
+      3frame_character_torso_32: -6583684741786314222
+      3frame_character_torso_33: -1372628620339270584
+      3frame_character_torso_34: 4368491177157629753
+      3frame_character_torso_35: 3086479600771887857
+      3frame_character_torso_36: 6132375881774680042
+      3frame_character_torso_37: 504262309980026440
+      3frame_character_torso_38: 7035705398988257610
+      3frame_character_torso_39: 5031846967422227982
+      3frame_character_torso_40: 3282185662996861273
+      3frame_character_torso_41: -6070587756040436995
+      3frame_character_torso_42: -957479348442482626
+      3frame_character_torso_43: -3815953664167834558
+      3frame_character_torso_44: -42509288707349301
+      3frame_character_torso_45: -4074539811559438267
+      3frame_character_torso_46: 5438447406499961077
+      3frame_character_torso_47: -6002023482464288840
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0
