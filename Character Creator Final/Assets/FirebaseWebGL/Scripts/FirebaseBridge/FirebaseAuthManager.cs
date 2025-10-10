@@ -9,6 +9,11 @@ public class FirebaseAuthManager : MonoBehaviour
     public string currentUserEmail = "";
     public string currentUserData = "";
 
+    [Header("Scene Management")]
+    [SerializeField] private ChangeScene sceneChanger;
+    [SerializeField] private int characterSceneIndex = 1;
+    [SerializeField] private float sceneTransitionDelay = 1f;
+
     [Header("Debug")]
     public bool showDebugLogs = true;
 
@@ -69,6 +74,8 @@ public class FirebaseAuthManager : MonoBehaviour
         if (showDebugLogs) Debug.Log($"Attempting to create account for: {email}");
 #else
         if (showDebugLogs) Debug.LogWarning("CreateAccount only works in WebGL build");
+        // For testing in Editor
+        ShowMessage("Account creation only works in WebGL build");
 #endif
     }
 
@@ -85,6 +92,8 @@ public class FirebaseAuthManager : MonoBehaviour
         if (showDebugLogs) Debug.Log($"Attempting to sign in: {email}");
 #else
         if (showDebugLogs) Debug.LogWarning("SignIn only works in WebGL build");
+        // For testing in Editor
+        ShowMessage("Sign in only works in WebGL build");
 #endif
     }
 
@@ -132,32 +141,55 @@ public class FirebaseAuthManager : MonoBehaviour
             currentUserEmail = result.Replace("Success: signed up for ", "");
         }
 
-        // Add your custom logic here (load user data, change scenes, etc.)
+        ShowMessage("Login successful!");
+
+        // Load character creator scene after successful login
+        Invoke(nameof(LoadCharacterScene), sceneTransitionDelay);
+    }
+
+    private void LoadCharacterScene()
+    {
+        if (showDebugLogs) Debug.Log($"Loading scene index: {characterSceneIndex}");
+
+        if (sceneChanger != null)
+        {
+            sceneChanger.SelectScene(characterSceneIndex);
+        }
+        else
+        {
+            Debug.LogError("ChangeScene script not assigned in FirebaseAuthManager!");
+        }
     }
 
     void OnSignInFailed(string error)
     {
         Debug.LogError($"Sign in failed: {error}");
 
+        string userMessage = "Login failed. Please try again.";
+
         // Parse error for user-friendly messages
         if (error.Contains("auth/wrong-password"))
         {
-            Debug.LogError("Incorrect password");
+            userMessage = "Incorrect password";
         }
         else if (error.Contains("auth/user-not-found"))
         {
-            Debug.LogError("User not found");
+            userMessage = "No account found with this email";
         }
         else if (error.Contains("auth/invalid-email"))
         {
-            Debug.LogError("Invalid email format");
+            userMessage = "Invalid email format";
         }
         else if (error.Contains("auth/invalid-credential"))
         {
-            Debug.LogError("Invalid credentials");
+            userMessage = "Invalid email or password";
+        }
+        else if (error.Contains("auth/too-many-requests"))
+        {
+            userMessage = "Too many attempts. Please try again later";
         }
 
-        // Add your custom error handling here
+        ShowMessage(userMessage);
     }
 
     void OnSignUpSuccess(string result)
@@ -169,28 +201,36 @@ public class FirebaseAuthManager : MonoBehaviour
             currentUserEmail = result.Replace("Success: signed up for ", "");
         }
 
-        // Add your custom logic here
+        ShowMessage("Account created successfully!");
+
+        // Switch to login panel after successful registration
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.OpenLoginPanel();
+        }
     }
 
     void OnSignUpFailed(string error)
     {
         Debug.LogError($"Sign up failed: {error}");
 
+        string userMessage = "Registration failed. Please try again.";
+
         // Parse error for user-friendly messages
         if (error.Contains("auth/email-already-in-use"))
         {
-            Debug.LogError("Email already in use");
+            userMessage = "This email is already registered";
         }
         else if (error.Contains("auth/weak-password"))
         {
-            Debug.LogError("Password is too weak (minimum 6 characters)");
+            userMessage = "Password must be at least 6 characters";
         }
         else if (error.Contains("auth/invalid-email"))
         {
-            Debug.LogError("Invalid email format");
+            userMessage = "Invalid email format";
         }
 
-        // Add your custom error handling here
+        ShowMessage(userMessage);
     }
 
     void OnUserSignedIn(string userData)
@@ -202,7 +242,7 @@ public class FirebaseAuthManager : MonoBehaviour
         // Parse the JSON userData if needed
         // You can use Unity's JsonUtility or a JSON library here
 
-        // Add your custom logic here (show main menu, load player data, etc.)
+        // TODO: Add your custom logic here (show main menu, load player data, etc.)
     }
 
     void OnUserSignedOut(string message)
@@ -212,6 +252,20 @@ public class FirebaseAuthManager : MonoBehaviour
         currentUserData = "";
         if (showDebugLogs) Debug.Log($"User signed out: {message}");
 
-        // Add your custom logic here (return to login screen, etc.)
+        // Return to login screen
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.OpenLoginPanel();
+        }
+    }
+
+    // === UTILITY METHOD ===
+
+    private void ShowMessage(string message)
+    {
+        if (LogManager.Instance != null)
+        {
+            LogManager.Instance.ShowWarningText(message);
+        }
     }
 }
