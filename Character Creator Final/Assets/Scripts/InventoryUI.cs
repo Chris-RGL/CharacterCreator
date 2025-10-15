@@ -133,5 +133,6 @@ public class InventoryUI : MonoBehaviour
     {
         ClearInventory();
         currentBodyPartIndex = -1;
+        gameObject.SetActive(false);
     }
 }

@@ -13,6 +13,7 @@ public class InventoryCell : MonoBehaviour
     [SerializeField] private Image spriteDisplay;
     [SerializeField] private Image selectionHighlight;
     [SerializeField] private Button cellButton;
+    [SerializeField] private Text bodyPartNameText; // Add this for displaying name
 
     [Header("Highlight Settings")]
     [SerializeField] private Color selectedColor = Color.yellow;
@@ -60,6 +61,12 @@ public class InventoryCell : MonoBehaviour
         else
         {
             Debug.LogError($"spriteDisplay is null or bodyPart is null");
+        }
+
+        // Set body part name text
+        if (bodyPartNameText != null && bodyPart != null)
+        {
+            bodyPartNameText.text = bodyPart.bodyPartName;
         }
 
         SetSelected(isSelected);

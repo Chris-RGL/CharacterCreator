@@ -1,5 +1,6 @@
 // Code written by tutmo (youtube.com/tutmo)
 // For help, check out the tutorial - https://youtu.be/PNWK5o9l54w
+// Modified to support inventory system with optional text components
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,12 +54,9 @@ public class BodyPartsSelector : MonoBehaviour
             }
 
             UpdateCurrentPart(partIndex);
-        }    
+        }
     }
 
-    // ADD THESE METHODS TO YOUR EXISTING BodyPartsSelector.cs
-
-    // ===== ADD THIS PUBLIC METHOD =====
     public void SelectBodyPart(int partIndex, int optionIndex)
     {
         if (ValidateIndexValue(partIndex))
@@ -68,7 +66,7 @@ public class BodyPartsSelector : MonoBehaviour
                 bodyPartSelections[partIndex].bodyPartCurrentIndex = optionIndex;
                 UpdateCurrentPart(partIndex);
 
-                // ADD THIS LINE - trigger the character update
+                // Trigger the character visual update
                 FindObjectOfType<BodyPartsManager>().UpdateBodyParts();
             }
             else
@@ -78,7 +76,6 @@ public class BodyPartsSelector : MonoBehaviour
         }
     }
 
-    // ===== ADD THIS PUBLIC METHOD =====
     public BodyPartSelection GetBodyPartSelection(int partIndex)
     {
         if (ValidateIndexValue(partIndex) && partIndex < bodyPartSelections.Length)
@@ -88,7 +85,6 @@ public class BodyPartsSelector : MonoBehaviour
         return null;
     }
 
-    // ===== OPTIONAL: Make bodyPartSelections accessible if needed =====
     public BodyPartSelection[] GetAllBodyPartSelections()
     {
         return bodyPartSelections;
@@ -109,16 +105,22 @@ public class BodyPartsSelector : MonoBehaviour
 
     private void GetCurrentBodyParts(int partIndex)
     {
-        // Get Current Body Part Name
-        bodyPartSelections[partIndex].bodyPartNameTextComponent.text = characterBody.characterBodyParts[partIndex].bodyPart.bodyPartName;
+        // Get Current Body Part Name (only if text component exists)
+        if (bodyPartSelections[partIndex].bodyPartNameTextComponent != null)
+        {
+            bodyPartSelections[partIndex].bodyPartNameTextComponent.text = characterBody.characterBodyParts[partIndex].bodyPart.bodyPartName;
+        }
         // Get Current Body Part Animation ID
         bodyPartSelections[partIndex].bodyPartCurrentIndex = characterBody.characterBodyParts[partIndex].bodyPart.bodyPartAnimationID;
     }
 
     private void UpdateCurrentPart(int partIndex)
     {
-        // Update Selection Name Text
-        bodyPartSelections[partIndex].bodyPartNameTextComponent.text = bodyPartSelections[partIndex].bodyPartOptions[bodyPartSelections[partIndex].bodyPartCurrentIndex].bodyPartName;
+        // Update Selection Name Text (only if text component exists)
+        if (bodyPartSelections[partIndex].bodyPartNameTextComponent != null)
+        {
+            bodyPartSelections[partIndex].bodyPartNameTextComponent.text = bodyPartSelections[partIndex].bodyPartOptions[bodyPartSelections[partIndex].bodyPartCurrentIndex].bodyPartName;
+        }
         // Update Character Body Part
         characterBody.characterBodyParts[partIndex].bodyPart = bodyPartSelections[partIndex].bodyPartOptions[bodyPartSelections[partIndex].bodyPartCurrentIndex];
     }
