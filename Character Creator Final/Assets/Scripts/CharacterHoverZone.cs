@@ -10,6 +10,15 @@ public class CharacterHoverZone : MonoBehaviour, IPointerEnterHandler, IPointerE
     [Header("Zone Info")]
     public string bodyPartTypeName = "Body"; // Body, Hair, Torso, Legs
 
+    private void Start()
+    {
+        // Ensure tooltip is hidden on startup
+        if (TooltipManager._instance != null)
+        {
+            TooltipManager._instance.HideToolTip();
+        }
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (TooltipManager._instance != null && characterBody != null)
