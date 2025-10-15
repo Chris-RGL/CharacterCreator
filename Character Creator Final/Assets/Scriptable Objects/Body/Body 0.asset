@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Dark Skin
   bodyPartAnimationID: 0
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: a58d5b0e476988d41b97434bce79eb13, type: 2}
   - {fileID: 7400000, guid: c89fcd48fae5e1141a2095f695281d17, type: 2}
@@ -23,3 +24,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: dd4380333fb2a674da80a1e327415028, type: 2}
   - {fileID: 7400000, guid: 0bf53690f9f3ac146bbcabd2a0e3d3d5, type: 2}
   - {fileID: 7400000, guid: bf23e0cccba7beb4d8b3c38499b47363, type: 2}
+  cachedInventorySprite: {fileID: 2095724405837921888, guid: cab9c4fc5087f1f40a9e62b90e23c1cd, type: 3}

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Casual Swoop
   bodyPartAnimationID: 1
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 0c2ccb54fd2f0554b843168383d3ee27, type: 2}
   - {fileID: 7400000, guid: 2aac1a43ef5dc2243bcd2769a133a191, type: 2}
@@ -23,3 +24,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: e6a04c83211c8714d930265e03a85fb0, type: 2}
   - {fileID: 7400000, guid: 5ddcb855ffd38e749ab73d90b02b405c, type: 2}
   - {fileID: 7400000, guid: 7dd58fe85013a7742b80322a98974f0d, type: 2}
+  cachedInventorySprite: {fileID: -5270017914113659702, guid: e8b013d2c050e9d4f82a136b5d5cd35e, type: 3}

@@ -17,3 +17,4 @@ MonoBehaviour:
   bodyPartDescription: This will become a limited edition item
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 048fc68bb5b1ab94e88054bd16005bfc, type: 2}
+  cachedInventorySprite: {fileID: 21300000, guid: 4dd78553413c80342bc6ca8d1e3a83a1, type: 3}

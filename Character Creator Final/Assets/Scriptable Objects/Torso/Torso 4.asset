@@ -17,3 +17,4 @@ MonoBehaviour:
   bodyPartDescription: This will be a limited edition shirt
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 008396427ff82de489141b578f026fea, type: 2}
+  cachedInventorySprite: {fileID: 21300000, guid: d2245a67e6ff46143b3a0349d02e4d7a, type: 3}

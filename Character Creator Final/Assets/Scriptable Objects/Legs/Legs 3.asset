@@ -17,3 +17,4 @@ MonoBehaviour:
   bodyPartDescription: Blue jeans upscaled
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 5557f4336047fb34bb764dd47a4502f2, type: 2}
+  cachedInventorySprite: {fileID: 21300000, guid: 542c280463228f8439887c1e3752db03, type: 3}

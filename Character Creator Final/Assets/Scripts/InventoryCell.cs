@@ -74,42 +74,8 @@ public class InventoryCell : MonoBehaviour
 
     private Sprite GetSpriteFromBodyPart(SO_BodyPart part)
     {
-#if UNITY_EDITOR
-        // Extract sprite from the first animation clip's sprite keyframes
-        if (part.allBodyPartAnimations == null || part.allBodyPartAnimations.Count == 0)
-        {
-            Debug.LogWarning($"No animations found for {part.bodyPartName}");
-            return null;
-        }
-
-        AnimationClip clip = part.allBodyPartAnimations[0];
-        if (clip == null)
-        {
-            Debug.LogWarning($"Animation clip is null for {part.bodyPartName}");
-            return null;
-        }
-
-        // Get all the curves in the animation
-        EditorCurveBinding[] curvesBindings = AnimationUtility.GetObjectReferenceCurveBindings(clip);
-
-        foreach (EditorCurveBinding binding in curvesBindings)
-        {
-            // Look for the sprite property
-            if (binding.propertyName == "m_Sprite")
-            {
-                ObjectReferenceKeyframe[] keyframes = AnimationUtility.GetObjectReferenceCurve(clip, binding);
-
-                if (keyframes.Length > 0 && keyframes[0].value is Sprite sprite)
-                {
-                    return sprite;
-                }
-            }
-        }
-
-        Debug.LogWarning($"Could not extract sprite from {part.bodyPartName}");
-#endif
-
-        return null;
+        // Use the cached sprite accessor
+        return part.GetInventorySprite();
     }
 
     private void HandleClick()

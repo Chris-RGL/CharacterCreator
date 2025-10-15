@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Mohawk
   bodyPartAnimationID: 0
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: de2c7eacb04ddc94589585a6701088c8, type: 2}
   - {fileID: 7400000, guid: 7ec2479e439c0a946acdd0ac1daeb17b, type: 2}
@@ -23,3 +24,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: 6092ac73708c7c047b7944ac8e234b37, type: 2}
   - {fileID: 7400000, guid: 3799b30d7350b474fbdd0717d2f8818e, type: 2}
   - {fileID: 7400000, guid: b4df4737918210f40b40c3ec13aeade2, type: 2}
+  cachedInventorySprite: {fileID: -5752171976779260013, guid: e8b013d2c050e9d4f82a136b5d5cd35e, type: 3}

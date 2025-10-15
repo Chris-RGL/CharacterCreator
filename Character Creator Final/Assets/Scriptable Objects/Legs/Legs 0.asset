@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Gray Pants
   bodyPartAnimationID: 0
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 2101e21bcb897974e86d7e48886abd9a, type: 2}
   - {fileID: 7400000, guid: 126ec44803c7c3748ab8578abed12a45, type: 2}
@@ -23,3 +24,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: 246bf6a609c94014c9618fbb4d9d9039, type: 2}
   - {fileID: 7400000, guid: 172c8199ef9b8cf42b2a3bd677316915, type: 2}
   - {fileID: 7400000, guid: a27ef26098a7fb046b396660767df357, type: 2}
+  cachedInventorySprite: {fileID: 2603238811775612124, guid: 384fa3c507b45004c8619408d97f70b2, type: 3}

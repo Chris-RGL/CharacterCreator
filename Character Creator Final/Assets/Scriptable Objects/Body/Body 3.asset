@@ -17,3 +17,4 @@ MonoBehaviour:
   bodyPartDescription: Upscaled skintone
   allBodyPartAnimations:
   - {fileID: 7400000, guid: ed281a7566c387a49a2d157a98958f7e, type: 2}
+  cachedInventorySprite: {fileID: 21300000, guid: 3e269d7b70f6ada4e9d147e4a15157ab, type: 3}

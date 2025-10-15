@@ -24,3 +24,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: 930d3ddadf31a4747bae4b828469f98a, type: 2}
   - {fileID: 7400000, guid: a83143dd325887a4c99760427bd35e31, type: 2}
   - {fileID: 7400000, guid: 6b32cea5cd8edaa47a04131296c4f82a, type: 2}
+  cachedInventorySprite: {fileID: 8534946692553997975, guid: 384fa3c507b45004c8619408d97f70b2, type: 3}

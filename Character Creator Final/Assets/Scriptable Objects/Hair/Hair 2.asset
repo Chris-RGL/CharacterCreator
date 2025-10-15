@@ -17,3 +17,4 @@ MonoBehaviour:
   bodyPartDescription: This is just a simple hair style for testing
   allBodyPartAnimations:
   - {fileID: 7400000, guid: db681992ebbb9d242b461be280548976, type: 2}
+  cachedInventorySprite: {fileID: 21300000, guid: 6a9ca5666bd8631499188fd059ff8fc8, type: 3}

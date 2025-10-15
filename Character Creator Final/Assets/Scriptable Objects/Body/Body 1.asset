@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Light Skin
   bodyPartAnimationID: 1
+  bodyPartDescription: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: e16faafe933de684e9f997bd6664141e, type: 2}
   - {fileID: 7400000, guid: 5b561887caf50a34c913758b391515e2, type: 2}
@@ -23,3 +24,4 @@ MonoBehaviour:
   - {fileID: 7400000, guid: be54240a8748ac046b02c6199d608c8c, type: 2}
   - {fileID: 7400000, guid: 7b3e6d73f9f2b3943b21549078d7ddc3, type: 2}
   - {fileID: 7400000, guid: c9ee51494ee72f049acc188249287633, type: 2}
+  cachedInventorySprite: {fileID: 6407941872125734460, guid: cab9c4fc5087f1f40a9e62b90e23c1cd, type: 3}
