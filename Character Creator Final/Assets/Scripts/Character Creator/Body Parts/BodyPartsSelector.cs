@@ -56,6 +56,44 @@ public class BodyPartsSelector : MonoBehaviour
         }    
     }
 
+    // ADD THESE METHODS TO YOUR EXISTING BodyPartsSelector.cs
+
+    // ===== ADD THIS PUBLIC METHOD =====
+    public void SelectBodyPart(int partIndex, int optionIndex)
+    {
+        if (ValidateIndexValue(partIndex))
+        {
+            if (optionIndex >= 0 && optionIndex < bodyPartSelections[partIndex].bodyPartOptions.Length)
+            {
+                bodyPartSelections[partIndex].bodyPartCurrentIndex = optionIndex;
+                UpdateCurrentPart(partIndex);
+
+                // ADD THIS LINE - trigger the character update
+                FindObjectOfType<BodyPartsManager>().UpdateBodyParts();
+            }
+            else
+            {
+                Debug.LogError($"Option index {optionIndex} out of range for body part {partIndex}");
+            }
+        }
+    }
+
+    // ===== ADD THIS PUBLIC METHOD =====
+    public BodyPartSelection GetBodyPartSelection(int partIndex)
+    {
+        if (ValidateIndexValue(partIndex) && partIndex < bodyPartSelections.Length)
+        {
+            return bodyPartSelections[partIndex];
+        }
+        return null;
+    }
+
+    // ===== OPTIONAL: Make bodyPartSelections accessible if needed =====
+    public BodyPartSelection[] GetAllBodyPartSelections()
+    {
+        return bodyPartSelections;
+    }
+
     private bool ValidateIndexValue(int partIndex)
     {
         if (partIndex > bodyPartSelections.Length || partIndex < 0)

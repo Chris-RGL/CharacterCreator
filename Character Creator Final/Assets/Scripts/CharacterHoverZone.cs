@@ -33,17 +33,14 @@ public class CharacterHoverZone : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (bodyPartIndex >= 0 && bodyPartIndex < characterBody.characterBodyParts.Length)
         {
             SO_BodyPart currentPart = characterBody.characterBodyParts[bodyPartIndex].bodyPart;
-
             if (currentPart != null)
             {
-                // Return only the description
                 if (!string.IsNullOrEmpty(currentPart.bodyPartDescription))
                 {
                     return currentPart.bodyPartDescription;
                 }
             }
         }
-
         return ""; // Return empty string if no description
     }
 }
