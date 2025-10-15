@@ -170,7 +170,7 @@ GameObject:
   - component: {fileID: 6848526042604698621}
   - component: {fileID: 7143264203395732048}
   m_Layer: 0
-  m_Name: InventoryCell
+  m_Name: InventoryCell 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
