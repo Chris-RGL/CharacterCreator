@@ -4,11 +4,16 @@ using System;
 
 public class OutfitCell : MonoBehaviour
 {
-    [SerializeField] private Text outfitNameText;
+    [SerializeField] private InputField outfitNameInputField;
     [SerializeField] private Button loadButton;
-    [SerializeField] private Button renameButton;
     [SerializeField] private Button deleteButton;
     [SerializeField] private Image backgroundImage;
+
+    [Header("Outfit Preview - Layered Images")]
+    [SerializeField] private Image bodyPreviewImage;
+    [SerializeField] private Image hairPreviewImage;
+    [SerializeField] private Image torsoPreviewImage;
+    [SerializeField] private Image legsPreviewImage;
 
     [Header("Highlight Settings")]
     [SerializeField] private Color normalColor = new Color(0.2f, 0.2f, 0.2f, 1f);
@@ -18,7 +23,7 @@ public class OutfitCell : MonoBehaviour
     private int outfitIndex;
 
     public event Action<int> OnLoadOutfit;
-    public event Action<int> OnRenameOutfit;
+    public event Action<int, string> OnRenameOutfit;
     public event Action<int> OnDeleteOutfit;
 
     private void OnEnable()
@@ -26,11 +31,11 @@ public class OutfitCell : MonoBehaviour
         if (loadButton != null)
             loadButton.onClick.AddListener(HandleLoad);
 
-        if (renameButton != null)
-            renameButton.onClick.AddListener(HandleRename);
-
         if (deleteButton != null)
             deleteButton.onClick.AddListener(HandleDelete);
+
+        if (outfitNameInputField != null)
+            outfitNameInputField.onEndEdit.AddListener(HandleRename);
     }
 
     private void OnDisable()
@@ -38,11 +43,11 @@ public class OutfitCell : MonoBehaviour
         if (loadButton != null)
             loadButton.onClick.RemoveListener(HandleLoad);
 
-        if (renameButton != null)
-            renameButton.onClick.RemoveListener(HandleRename);
-
         if (deleteButton != null)
             deleteButton.onClick.RemoveListener(HandleDelete);
+
+        if (outfitNameInputField != null)
+            outfitNameInputField.onEndEdit.RemoveListener(HandleRename);
     }
 
     public void Initialize(OutfitData data, int index)
@@ -50,14 +55,44 @@ public class OutfitCell : MonoBehaviour
         outfitData = data;
         outfitIndex = index;
 
-        if (outfitNameText != null)
+        if (outfitNameInputField != null)
         {
-            outfitNameText.text = data.outfitName;
+            outfitNameInputField.text = data.outfitName;
         }
 
         if (backgroundImage != null)
         {
             backgroundImage.color = normalColor;
+        }
+
+        // Set all 4 layered preview sprites
+        SetPreviewSprite(bodyPreviewImage, data.bodyPart);
+        SetPreviewSprite(hairPreviewImage, data.hairPart);
+        SetPreviewSprite(torsoPreviewImage, data.torsoPart);
+        SetPreviewSprite(legsPreviewImage, data.legsPart);
+    }
+
+    private void SetPreviewSprite(Image targetImage, SO_BodyPart bodyPart)
+    {
+        if (targetImage == null) return;
+
+        if (bodyPart != null)
+        {
+            Sprite sprite = bodyPart.GetInventorySprite();
+            if (sprite != null)
+            {
+                targetImage.sprite = sprite;
+                targetImage.enabled = true;
+            }
+            else
+            {
+                targetImage.enabled = false;
+                Debug.LogWarning($"No sprite found for body part: {bodyPart.bodyPartName}");
+            }
+        }
+        else
+        {
+            targetImage.enabled = false;
         }
     }
 
@@ -66,9 +101,18 @@ public class OutfitCell : MonoBehaviour
         OnLoadOutfit?.Invoke(outfitIndex);
     }
 
-    private void HandleRename()
+    private void HandleRename(string newName)
     {
-        OnRenameOutfit?.Invoke(outfitIndex);
+        // Only trigger rename if the name actually changed
+        if (!string.IsNullOrEmpty(newName) && newName != outfitData.outfitName)
+        {
+            OnRenameOutfit?.Invoke(outfitIndex, newName);
+        }
+        else if (string.IsNullOrEmpty(newName))
+        {
+            // If user clears the field, revert to original name
+            outfitNameInputField.text = outfitData.outfitName;
+        }
     }
 
     private void HandleDelete()
@@ -78,9 +122,9 @@ public class OutfitCell : MonoBehaviour
 
     public void UpdateName(string newName)
     {
-        if (outfitNameText != null)
+        if (outfitNameInputField != null)
         {
-            outfitNameText.text = newName;
+            outfitNameInputField.text = newName;
         }
     }
 }

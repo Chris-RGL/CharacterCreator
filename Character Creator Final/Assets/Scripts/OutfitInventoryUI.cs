@@ -11,29 +11,17 @@ public class OutfitInventoryUI : MonoBehaviour
     [SerializeField] private Button saveCurrentOutfitButton;
     [SerializeField] private Button closeButton;
 
-    [Header("Rename Panel")]
-    [SerializeField] private GameObject renamePanel;
-    [SerializeField] private InputField renameInputField;
-    [SerializeField] private Button confirmRenameButton;
-    [SerializeField] private Button cancelRenameButton;
-
     [Header("Grid Settings")]
     [SerializeField] private int cellsPerRow = 1;
-    [SerializeField] private Vector2 cellSize = new Vector2(400, 80);
+    [SerializeField] private Vector2 cellSize = new Vector2(500, 600);
     [SerializeField] private float cellSpacing = 10f;
 
     private List<OutfitCell> activeCells = new List<OutfitCell>();
-    private int currentRenamingIndex = -1;
 
     private void Start()
     {
         SetupGridLayout();
         SetupButtons();
-
-        if (renamePanel != null)
-        {
-            renamePanel.SetActive(false);
-        }
     }
 
     private void SetupGridLayout()
@@ -56,18 +44,17 @@ public class OutfitInventoryUI : MonoBehaviour
 
         if (closeButton != null)
             closeButton.onClick.AddListener(CloseInventory);
+    }
 
-        if (confirmRenameButton != null)
-            confirmRenameButton.onClick.AddListener(OnConfirmRename);
-
-        if (cancelRenameButton != null)
-            cancelRenameButton.onClick.AddListener(OnCancelRename);
+    private void OnEnable()
+    {
+        // Refresh the list whenever the panel is opened/enabled
+        RefreshOutfitList();
     }
 
     public void OpenInventory()
     {
         gameObject.SetActive(true);
-        RefreshOutfitList();
 
         if (scrollRect != null)
         {
@@ -117,51 +104,13 @@ public class OutfitInventoryUI : MonoBehaviour
         }
     }
 
-    private void OnRenameOutfit(int index)
+    private void OnRenameOutfit(int index, string newName)
     {
-        currentRenamingIndex = index;
-
-        if (renamePanel != null)
+        if (OutfitManager.Instance != null)
         {
-            renamePanel.SetActive(true);
-
-            if (renameInputField != null)
-            {
-                List<OutfitData> outfits = OutfitManager.Instance.GetAllOutfits();
-                if (index >= 0 && index < outfits.Count)
-                {
-                    renameInputField.text = outfits[index].outfitName;
-                    renameInputField.ActivateInputField();
-                }
-            }
+            OutfitManager.Instance.RenameOutfit(index, newName);
+            // No need to refresh - the InputField already shows the new name
         }
-    }
-
-    private void OnConfirmRename()
-    {
-        if (currentRenamingIndex >= 0 && OutfitManager.Instance != null)
-        {
-            string newName = renameInputField != null ? renameInputField.text : "";
-            OutfitManager.Instance.RenameOutfit(currentRenamingIndex, newName);
-            RefreshOutfitList();
-        }
-
-        if (renamePanel != null)
-        {
-            renamePanel.SetActive(false);
-        }
-
-        currentRenamingIndex = -1;
-    }
-
-    private void OnCancelRename()
-    {
-        if (renamePanel != null)
-        {
-            renamePanel.SetActive(false);
-        }
-
-        currentRenamingIndex = -1;
     }
 
     private void OnDeleteOutfit(int index)
@@ -198,11 +147,5 @@ public class OutfitInventoryUI : MonoBehaviour
 
         if (closeButton != null)
             closeButton.onClick.RemoveListener(CloseInventory);
-
-        if (confirmRenameButton != null)
-            confirmRenameButton.onClick.RemoveListener(OnConfirmRename);
-
-        if (cancelRenameButton != null)
-            cancelRenameButton.onClick.RemoveListener(OnCancelRename);
     }
 }
