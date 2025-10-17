@@ -1,0 +1,205 @@
+using UnityEngine;
+using UnityEngine.UI;
+using System;
+
+public class ShowcasePedestal : MonoBehaviour
+{
+    [Header("Outfit Display - Layered Images")]
+    [SerializeField] private Image bodyImage;
+    [SerializeField] private Image hairImage;
+    [SerializeField] private Image torsoImage;
+    [SerializeField] private Image legsImage;
+
+    [Header("UI Elements")]
+    [SerializeField] private Text outfitNameText;
+    [SerializeField] private Button pedestalButton;
+    [SerializeField] private GameObject emptyStateIndicator; // Optional: Shows when pedestal is empty
+    [SerializeField] private Button clearButton; // Optional: Button to clear the pedestal
+
+    [Header("Visual Settings")]
+    [SerializeField] private Color emptyColor = new Color(0.5f, 0.5f, 0.5f, 0.3f);
+    [SerializeField] private Color filledColor = new Color(1f, 1f, 1f, 1f);
+
+    private OutfitData assignedOutfit;
+    private int assignedOutfitIndex = -1;
+    private int pedestalPosition; // 0=left, 1=center, 2=right
+
+    public event Action<ShowcasePedestal> OnPedestalClicked;
+
+    private void OnEnable()
+    {
+        if (pedestalButton != null)
+        {
+            pedestalButton.onClick.AddListener(HandlePedestalClick);
+        }
+
+        if (clearButton != null)
+        {
+            clearButton.onClick.AddListener(ClearPedestal);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (pedestalButton != null)
+        {
+            pedestalButton.onClick.RemoveListener(HandlePedestalClick);
+        }
+
+        if (clearButton != null)
+        {
+            clearButton.onClick.RemoveListener(ClearPedestal);
+        }
+    }
+
+    public void Initialize(int position)
+    {
+        pedestalPosition = position;
+        ShowEmptyState();
+    }
+
+    public void AssignOutfit(OutfitData outfit, int outfitIndex)
+    {
+        if (outfit == null || !outfit.IsValid())
+        {
+            Debug.LogError("Cannot assign invalid outfit to pedestal");
+            return;
+        }
+
+        assignedOutfit = outfit;
+        assignedOutfitIndex = outfitIndex;
+
+        // Update the display
+        UpdateOutfitDisplay();
+        ShowFilledState();
+    }
+
+    private void UpdateOutfitDisplay()
+    {
+        if (assignedOutfit == null) return;
+
+        // Set outfit name
+        if (outfitNameText != null)
+        {
+            outfitNameText.text = assignedOutfit.outfitName;
+        }
+
+        // Set layered sprite images
+        SetSpriteDisplay(bodyImage, assignedOutfit.bodyPart);
+        SetSpriteDisplay(hairImage, assignedOutfit.hairPart);
+        SetSpriteDisplay(torsoImage, assignedOutfit.torsoPart);
+        SetSpriteDisplay(legsImage, assignedOutfit.legsPart);
+    }
+
+    private void SetSpriteDisplay(Image targetImage, SO_BodyPart bodyPart)
+    {
+        if (targetImage == null) return;
+
+        if (bodyPart != null)
+        {
+            Sprite sprite = bodyPart.GetInventorySprite();
+            if (sprite != null)
+            {
+                targetImage.sprite = sprite;
+                targetImage.enabled = true;
+                targetImage.color = filledColor;
+            }
+            else
+            {
+                targetImage.enabled = false;
+                Debug.LogWarning($"No sprite found for body part: {bodyPart.bodyPartName}");
+            }
+        }
+        else
+        {
+            targetImage.enabled = false;
+        }
+    }
+
+    private void HandlePedestalClick()
+    {
+        // Notify the manager that this pedestal was clicked
+        OnPedestalClicked?.Invoke(this);
+    }
+
+    public void ClearPedestal()
+    {
+        assignedOutfit = null;
+        assignedOutfitIndex = -1;
+        ShowEmptyState();
+    }
+
+    private void ShowEmptyState()
+    {
+        // Clear name
+        if (outfitNameText != null)
+        {
+            outfitNameText.text = "Empty";
+        }
+
+        // Hide all sprite images
+        if (bodyImage != null)
+        {
+            bodyImage.enabled = false;
+        }
+        if (hairImage != null)
+        {
+            hairImage.enabled = false;
+        }
+        if (torsoImage != null)
+        {
+            torsoImage.enabled = false;
+        }
+        if (legsImage != null)
+        {
+            legsImage.enabled = false;
+        }
+
+        // Show empty state indicator
+        if (emptyStateIndicator != null)
+        {
+            emptyStateIndicator.SetActive(true);
+        }
+
+        // Hide clear button when empty
+        if (clearButton != null)
+        {
+            clearButton.gameObject.SetActive(false);
+        }
+    }
+
+    private void ShowFilledState()
+    {
+        // Hide empty state indicator
+        if (emptyStateIndicator != null)
+        {
+            emptyStateIndicator.SetActive(false);
+        }
+
+        // Show clear button when filled
+        if (clearButton != null)
+        {
+            clearButton.gameObject.SetActive(true);
+        }
+    }
+
+    public bool HasOutfit()
+    {
+        return assignedOutfit != null;
+    }
+
+    public OutfitData GetAssignedOutfit()
+    {
+        return assignedOutfit;
+    }
+
+    public int GetAssignedOutfitIndex()
+    {
+        return assignedOutfitIndex;
+    }
+
+    public int GetPedestalPosition()
+    {
+        return pedestalPosition;
+    }
+}

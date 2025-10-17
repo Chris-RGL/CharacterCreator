@@ -70,6 +70,29 @@ public class OutfitCell : MonoBehaviour
         SetPreviewSprite(hairPreviewImage, data.hairPart);
         SetPreviewSprite(torsoPreviewImage, data.torsoPart);
         SetPreviewSprite(legsPreviewImage, data.legsPart);
+
+        // Update button text based on mode
+        UpdateLoadButtonText();
+    }
+
+    private void UpdateLoadButtonText()
+    {
+        if (loadButton != null)
+        {
+            Text buttonText = loadButton.GetComponentInChildren<Text>();
+            if (buttonText != null)
+            {
+                // Check if we're in showcase mode
+                if (ShowcaseManager.Instance != null && ShowcaseManager.Instance.IsShowcaseMode())
+                {
+                    buttonText.text = "Select";
+                }
+                else
+                {
+                    buttonText.text = "Load";
+                }
+            }
+        }
     }
 
     private void SetPreviewSprite(Image targetImage, SO_BodyPart bodyPart)
@@ -98,7 +121,17 @@ public class OutfitCell : MonoBehaviour
 
     private void HandleLoad()
     {
-        OnLoadOutfit?.Invoke(outfitIndex);
+        // Check if we're in showcase mode
+        if (ShowcaseManager.Instance != null && ShowcaseManager.Instance.IsShowcaseMode())
+        {
+            // Send to showcase manager instead of loading
+            ShowcaseManager.Instance.HandleOutfitSelectedForShowcase(outfitIndex);
+        }
+        else
+        {
+            // Normal load behavior
+            OnLoadOutfit?.Invoke(outfitIndex);
+        }
     }
 
     private void HandleRename(string newName)
