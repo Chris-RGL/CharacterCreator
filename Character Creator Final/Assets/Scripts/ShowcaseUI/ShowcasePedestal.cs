@@ -12,6 +12,7 @@ public class ShowcasePedestal : MonoBehaviour
 
     [Header("UI Elements")]
     [SerializeField] private Text outfitNameText;
+    [SerializeField] private Text outfitDescriptionText;
     [SerializeField] private Button pedestalButton;
     [SerializeField] private GameObject emptyStateIndicator; // Optional: Shows when pedestal is empty
     [SerializeField] private Button clearButton; // Optional: Button to clear the pedestal
@@ -56,6 +57,13 @@ public class ShowcasePedestal : MonoBehaviour
     {
         pedestalPosition = position;
         ShowEmptyState();
+
+        // Clear description text on start
+        if (outfitDescriptionText != null)
+        {
+            outfitDescriptionText.text = "";
+            outfitNameText.text = "";
+        }
     }
 
     public void AssignOutfit(OutfitData outfit, int outfitIndex)
@@ -82,6 +90,12 @@ public class ShowcasePedestal : MonoBehaviour
         if (outfitNameText != null)
         {
             outfitNameText.text = assignedOutfit.outfitName;
+        }
+
+        // Set outfit description
+        if (outfitDescriptionText != null)
+        {
+            outfitDescriptionText.text = GetCombinedDescription();
         }
 
         // Set layered sprite images
@@ -127,6 +141,9 @@ public class ShowcasePedestal : MonoBehaviour
         assignedOutfit = null;
         assignedOutfitIndex = -1;
         ShowEmptyState();
+
+        outfitDescriptionText.text = "";
+        outfitNameText.text = "";
     }
 
     private void ShowEmptyState()
@@ -135,6 +152,12 @@ public class ShowcasePedestal : MonoBehaviour
         if (outfitNameText != null)
         {
             outfitNameText.text = "Empty";
+        }
+
+        // Clear description
+        if (outfitDescriptionText != null)
+        {
+            outfitDescriptionText.text = "Empty";
         }
 
         // Hide all sprite images
@@ -181,6 +204,25 @@ public class ShowcasePedestal : MonoBehaviour
         {
             clearButton.gameObject.SetActive(true);
         }
+    }
+
+    private string GetCombinedDescription()
+    {
+        string description = "";
+
+        if (assignedOutfit.bodyPart != null && !string.IsNullOrEmpty(assignedOutfit.bodyPart.bodyPartDescription))
+            description = assignedOutfit.bodyPart.bodyPartDescription + " ";
+
+        if (assignedOutfit.hairPart != null && !string.IsNullOrEmpty(assignedOutfit.hairPart.bodyPartDescription))
+            description += assignedOutfit.hairPart.bodyPartDescription + " ";
+
+        if (assignedOutfit.torsoPart != null && !string.IsNullOrEmpty(assignedOutfit.torsoPart.bodyPartDescription))
+            description += assignedOutfit.torsoPart.bodyPartDescription + " ";
+
+        if (assignedOutfit.legsPart != null && !string.IsNullOrEmpty(assignedOutfit.legsPart.bodyPartDescription))
+            description += assignedOutfit.legsPart.bodyPartDescription;
+
+        return description.Trim();
     }
 
     public bool HasOutfit()

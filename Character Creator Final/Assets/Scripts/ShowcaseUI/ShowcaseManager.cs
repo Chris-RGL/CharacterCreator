@@ -30,14 +30,13 @@ public class ShowcaseManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+            return; // Add this to prevent further execution
         }
-    }
 
-    private void Start()
-    {
+        // Move all initialization from Start() to here
         SetupButtons();
 
-        // Initialize pedestals with their positions (0=left, 1=center, 2=right)
+        // Initialize pedestals
         if (leftPedestal != null) leftPedestal.Initialize(0);
         if (centerPedestal != null) centerPedestal.Initialize(1);
         if (rightPedestal != null) rightPedestal.Initialize(2);
@@ -46,12 +45,6 @@ public class ShowcaseManager : MonoBehaviour
         if (leftPedestal != null) leftPedestal.OnPedestalClicked += HandlePedestalClicked;
         if (centerPedestal != null) centerPedestal.OnPedestalClicked += HandlePedestalClicked;
         if (rightPedestal != null) rightPedestal.OnPedestalClicked += HandlePedestalClicked;
-
-        // Start with showcase closed
-        if (showcasePanel != null)
-        {
-            showcasePanel.SetActive(false);
-        }
     }
 
     private void SetupButtons()
