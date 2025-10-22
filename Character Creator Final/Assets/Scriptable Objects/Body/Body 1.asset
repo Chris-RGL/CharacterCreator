@@ -12,16 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Body 1
   m_EditorClassIdentifier: 
-  bodyPartName: Light Skin
+  bodyPartName: White 1
   bodyPartAnimationID: 1
-  bodyPartDescription: 
+  bodyPartDescription: White 1
   allBodyPartAnimations:
   - {fileID: 7400000, guid: e16faafe933de684e9f997bd6664141e, type: 2}
-  - {fileID: 7400000, guid: 5b561887caf50a34c913758b391515e2, type: 2}
-  - {fileID: 7400000, guid: cdda3dcca00c39643a85cbe2af57d0d1, type: 2}
-  - {fileID: 7400000, guid: 1dbea9d885154f046a439a2654a06c7e, type: 2}
-  - {fileID: 7400000, guid: a7156f9e38686a5429a7381fc3920731, type: 2}
-  - {fileID: 7400000, guid: be54240a8748ac046b02c6199d608c8c, type: 2}
-  - {fileID: 7400000, guid: 7b3e6d73f9f2b3943b21549078d7ddc3, type: 2}
-  - {fileID: 7400000, guid: c9ee51494ee72f049acc188249287633, type: 2}
-  cachedInventorySprite: {fileID: 6407941872125734460, guid: cab9c4fc5087f1f40a9e62b90e23c1cd, type: 3}
+  cachedInventorySprite: {fileID: -452989666, guid: ba19c9435eac85842abd09ec8fc9995b, type: 3}

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Torso 6
   m_EditorClassIdentifier: 
-  bodyPartName: UO Shirt 64
+  bodyPartName: Duck Shirt
   bodyPartAnimationID: 6
-  bodyPartDescription: This is an updated version of the UO shirt
+  bodyPartDescription: Duck Shirt
   allBodyPartAnimations:
   - {fileID: 7400000, guid: cbe8d0785f46bac41af7f06ae11860e3, type: 2}
-  cachedInventorySprite: {fileID: 21300000, guid: dd2adf65248796e4a801501c6cfa62ba, type: 3}
+  cachedInventorySprite: {fileID: -1644790671, guid: 9ac314843729e4a48ad43b40f5120b17, type: 3}

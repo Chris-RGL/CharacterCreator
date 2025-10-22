@@ -1,6 +1,5 @@
 // Code written by tutmo (youtube.com/tutmo)
-// For help, check out the tutorial - https://youtu.be/PNWK5o9l54w
-// Modified to support inventory system with optional text components
+// Modified to support inventory system and Firebase auto-save
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -37,6 +36,7 @@ public class BodyPartsSelector : MonoBehaviour
             }
 
             UpdateCurrentPart(partIndex);
+            SaveCurrentCharacterToFirebase(); // NEW
         }
     }
 
@@ -54,6 +54,7 @@ public class BodyPartsSelector : MonoBehaviour
             }
 
             UpdateCurrentPart(partIndex);
+            SaveCurrentCharacterToFirebase(); // NEW
         }
     }
 
@@ -68,6 +69,8 @@ public class BodyPartsSelector : MonoBehaviour
 
                 // Trigger the character visual update
                 FindObjectOfType<BodyPartsManager>().UpdateBodyParts();
+
+                SaveCurrentCharacterToFirebase(); // NEW
             }
             else
             {
@@ -123,6 +126,22 @@ public class BodyPartsSelector : MonoBehaviour
         }
         // Update Character Body Part
         characterBody.characterBodyParts[partIndex].bodyPart = bodyPartSelections[partIndex].bodyPartOptions[bodyPartSelections[partIndex].bodyPartCurrentIndex];
+    }
+
+    // ===== NEW FIREBASE INTEGRATION =====
+
+    private void SaveCurrentCharacterToFirebase()
+    {
+        if (FirebaseDataManager.Instance != null && FirebaseDataManager.Instance.IsDataLoaded())
+        {
+            // Get current animation IDs
+            int bodyId = characterBody.characterBodyParts[0].bodyPart.bodyPartAnimationID;
+            int hairId = characterBody.characterBodyParts[1].bodyPart.bodyPartAnimationID;
+            int torsoId = characterBody.characterBodyParts[2].bodyPart.bodyPartAnimationID;
+            int legsId = characterBody.characterBodyParts[3].bodyPart.bodyPartAnimationID;
+
+            FirebaseDataManager.Instance.UpdateCurrentCharacter(bodyId, hairId, torsoId, legsId);
+        }
     }
 }
 

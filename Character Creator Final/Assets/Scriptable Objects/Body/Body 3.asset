@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Body 3
   m_EditorClassIdentifier: 
-  bodyPartName: Light 64
+  bodyPartName: White 3
   bodyPartAnimationID: 3
-  bodyPartDescription: Upscaled skintone
+  bodyPartDescription: White 3
   allBodyPartAnimations:
   - {fileID: 7400000, guid: ed281a7566c387a49a2d157a98958f7e, type: 2}
-  cachedInventorySprite: {fileID: 21300000, guid: 3e269d7b70f6ada4e9d147e4a15157ab, type: 3}
+  cachedInventorySprite: {fileID: 1332143697, guid: ba19c9435eac85842abd09ec8fc9995b, type: 3}

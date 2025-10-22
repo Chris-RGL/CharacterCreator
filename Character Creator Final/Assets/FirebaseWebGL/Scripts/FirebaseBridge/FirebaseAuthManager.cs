@@ -1,4 +1,5 @@
 using UnityEngine;
+using FirebaseWebGL.Scripts.Objects;
 
 public class FirebaseAuthManager : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class FirebaseAuthManager : MonoBehaviour
     [Header("Auth Status")]
     public bool isSignedIn = false;
     public string currentUserEmail = "";
+    public string currentUserId = ""; // NEW: Store UID
     public string currentUserData = "";
 
     [Header("Scene Management")]
@@ -34,7 +36,7 @@ public class FirebaseAuthManager : MonoBehaviour
     void SetupAuthListener()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        FirebaseBridge.OnAuthStateChanged(
+        FirebaseWebGL.Scripts.FirebaseBridge.FirebaseAuth.OnAuthStateChanged(
             gameObject.name,
             "OnUserSignedIn",
             "OnUserSignedOut"
@@ -50,7 +52,7 @@ public class FirebaseAuthManager : MonoBehaviour
     public void SignInAnonymously()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        FirebaseBridge.SignInAnonymously(
+        FirebaseWebGL.Scripts.FirebaseBridge.FirebaseAuth.SignInAnonymously(
             gameObject.name,
             "OnSignInSuccess",
             "OnSignInFailed"
@@ -64,7 +66,7 @@ public class FirebaseAuthManager : MonoBehaviour
     public void CreateAccount(string email, string password)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        FirebaseBridge.CreateUserWithEmailAndPassword(
+        FirebaseWebGL.Scripts.FirebaseBridge.FirebaseAuth.CreateUserWithEmailAndPassword(
             email,
             password,
             gameObject.name,
@@ -74,7 +76,6 @@ public class FirebaseAuthManager : MonoBehaviour
         if (showDebugLogs) Debug.Log($"Attempting to create account for: {email}");
 #else
         if (showDebugLogs) Debug.LogWarning("CreateAccount only works in WebGL build");
-        // For testing in Editor
         ShowMessage("Account creation only works in WebGL build");
 #endif
     }
@@ -82,7 +83,7 @@ public class FirebaseAuthManager : MonoBehaviour
     public void SignIn(string email, string password)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        FirebaseBridge.SignInWithEmailAndPassword(
+        FirebaseWebGL.Scripts.FirebaseBridge.FirebaseAuth.SignInWithEmailAndPassword(
             email,
             password,
             gameObject.name,
@@ -92,7 +93,6 @@ public class FirebaseAuthManager : MonoBehaviour
         if (showDebugLogs) Debug.Log($"Attempting to sign in: {email}");
 #else
         if (showDebugLogs) Debug.LogWarning("SignIn only works in WebGL build");
-        // For testing in Editor
         ShowMessage("Sign in only works in WebGL build");
 #endif
     }
@@ -100,7 +100,7 @@ public class FirebaseAuthManager : MonoBehaviour
     public void SignInWithGoogle()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        FirebaseBridge.SignInWithGoogle(
+        FirebaseWebGL.Scripts.FirebaseBridge.FirebaseAuth.SignInWithGoogle(
             gameObject.name,
             "OnSignInSuccess",
             "OnSignInFailed"
@@ -114,7 +114,7 @@ public class FirebaseAuthManager : MonoBehaviour
     public void SignInWithFacebook()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        FirebaseBridge.SignInWithFacebook(
+        FirebaseWebGL.Scripts.FirebaseBridge.FirebaseAuth.SignInWithFacebook(
             gameObject.name,
             "OnSignInSuccess",
             "OnSignInFailed"
@@ -237,19 +237,42 @@ public class FirebaseAuthManager : MonoBehaviour
     {
         isSignedIn = true;
         currentUserData = userData;
+
         if (showDebugLogs) Debug.Log($"User signed in: {userData}");
 
-        // Parse the JSON userData if needed
-        // You can use Unity's JsonUtility or a JSON library here
+        // NEW: Parse the JSON to extract UID
+        try
+        {
+            FirebaseUser user = JsonUtility.FromJson<FirebaseUser>(userData);
+            currentUserId = user.uid;
+            currentUserEmail = user.email;
 
-        // TODO: Add your custom logic here (show main menu, load player data, etc.)
+            if (showDebugLogs) Debug.Log($"User ID extracted: {currentUserId}");
+
+            // NEW: Initialize user data after authentication
+            // This will start loading data in the background
+            if (FirebaseDataManager.Instance != null)
+            {
+                FirebaseDataManager.Instance.InitializeUserData(currentUserId);
+            }
+            else
+            {
+                Debug.LogError("FirebaseDataManager not found! Make sure it exists in your login scene.");
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"Failed to parse user data: {e.Message}");
+        }
     }
 
     void OnUserSignedOut(string message)
     {
         isSignedIn = false;
         currentUserEmail = "";
+        currentUserId = ""; // NEW: Clear UID
         currentUserData = "";
+
         if (showDebugLogs) Debug.Log($"User signed out: {message}");
 
         // Return to login screen

@@ -20,7 +20,7 @@ AnimationClip:
   m_PPtrCurves:
   - curve:
     - time: 0
-      value: {fileID: -5270017914113659702, guid: e8b013d2c050e9d4f82a136b5d5cd35e, type: 3}
+      value: {fileID: 989169007, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}
     attribute: m_Sprite
     path: Hair
     classID: 212
@@ -40,7 +40,7 @@ AnimationClip:
       customType: 23
       isPPtrCurve: 1
     pptrCurveMapping:
-    - {fileID: -5270017914113659702, guid: e8b013d2c050e9d4f82a136b5d5cd35e, type: 3}
+    - {fileID: 989169007, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

@@ -12,13 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Torso 3
   m_EditorClassIdentifier: 
-  bodyPartName: Beaver Shirt
+  bodyPartName: UO Shirt
   bodyPartAnimationID: 3
-  bodyPartDescription: This shirt was given to OSU students who initially joined
-    the Resu-Me app
+  bodyPartDescription: This shirt was given to UO student who joined the testing
+    phase of Showcase
   allBodyPartAnimations:
   - {fileID: 7400000, guid: d9b66f4bd4e9b674a80e322e2d502cb0, type: 2}
-  - {fileID: 7400000, guid: c80c7c33627adb74a943949a0cab687e, type: 2}
-  - {fileID: 7400000, guid: 7d1672265a5e4d9428f00266b4aa2ef0, type: 2}
-  - {fileID: 7400000, guid: a1d975d20bbda2749973ca19f196fac5, type: 2}
-  cachedInventorySprite: {fileID: -5366459955031311536, guid: aa2e9472aec6a504a92477681b0d4e00, type: 3}
+  cachedInventorySprite: {fileID: -206280582, guid: 9ac314843729e4a48ad43b40f5120b17, type: 3}

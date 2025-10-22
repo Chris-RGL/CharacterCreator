@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyPartName: Rainbow Goop Pants
   bodyPartAnimationID: 2
-  bodyPartDescription: This will become a limited edition item
+  bodyPartDescription: This is a special developer item
   allBodyPartAnimations:
-  - {fileID: 7400000, guid: 048fc68bb5b1ab94e88054bd16005bfc, type: 2}
-  cachedInventorySprite: {fileID: 21300000, guid: 4dd78553413c80342bc6ca8d1e3a83a1, type: 3}
+  - {fileID: 7400000, guid: 233f4a34f0566e24bafc5b3c0b0d0c96, type: 2}
+  cachedInventorySprite: {fileID: -1380993642, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}
