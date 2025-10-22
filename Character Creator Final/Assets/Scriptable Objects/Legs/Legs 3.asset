@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Legs 3
   m_EditorClassIdentifier: 
-  bodyPartName: Blue Jeans 64
+  bodyPartName: Legs 3
   bodyPartAnimationID: 3
-  bodyPartDescription: Blue jeans upscaled
+  bodyPartDescription: Legs 3
   allBodyPartAnimations:
-  - {fileID: 7400000, guid: 5557f4336047fb34bb764dd47a4502f2, type: 2}
-  cachedInventorySprite: {fileID: 21300000, guid: 542c280463228f8439887c1e3752db03, type: 3}
+  - {fileID: 7400000, guid: a45a7a42800d0b64ea61b05570d58be2, type: 2}
+  cachedInventorySprite: {fileID: 1300513986, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}

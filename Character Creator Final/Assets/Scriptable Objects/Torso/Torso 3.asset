@@ -18,4 +18,4 @@ MonoBehaviour:
     phase of Showcase
   allBodyPartAnimations:
   - {fileID: 7400000, guid: d9b66f4bd4e9b674a80e322e2d502cb0, type: 2}
-  cachedInventorySprite: {fileID: -5366459955031311536, guid: aa2e9472aec6a504a92477681b0d4e00, type: 3}
+  cachedInventorySprite: {fileID: -206280582, guid: 9ac314843729e4a48ad43b40f5120b17, type: 3}

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Hair 1
   m_EditorClassIdentifier: 
-  bodyPartName: Casual Swoop
+  bodyPartName: Hair 1
   bodyPartAnimationID: 1
-  bodyPartDescription: 
+  bodyPartDescription: Hair 1
   allBodyPartAnimations:
-  - {fileID: 7400000, guid: 0c2ccb54fd2f0554b843168383d3ee27, type: 2}
-  cachedInventorySprite: {fileID: -5270017914113659702, guid: e8b013d2c050e9d4f82a136b5d5cd35e, type: 3}
+  - {fileID: 7400000, guid: 760b356a02d594041b384d5b20dad677, type: 2}
+  cachedInventorySprite: {fileID: 989169007, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}

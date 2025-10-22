@@ -17,4 +17,4 @@ MonoBehaviour:
   bodyPartDescription: Pride Shirt
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 66f235c4c1dd54947b2dac212a0087d7, type: 2}
-  cachedInventorySprite: {fileID: 21300000, guid: 54285c5df7d0b414d8feff546f448046, type: 3}
+  cachedInventorySprite: {fileID: 1083173493, guid: 9ac314843729e4a48ad43b40f5120b17, type: 3}
