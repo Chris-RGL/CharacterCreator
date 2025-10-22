@@ -1978,8 +1978,16 @@ MonoBehaviour:
   bodyPartSelections:
   - bodyPartName: Body
     bodyPartOptions:
+    - {fileID: 11400000, guid: 48cdaf5d95f59d94a8fa889ff85dcc07, type: 2}
     - {fileID: 11400000, guid: a4ed3871b1dd78f4a99f85778d3204a9, type: 2}
     - {fileID: 11400000, guid: fbec7b39e91837542bbdf36895aa5030, type: 2}
+    - {fileID: 11400000, guid: 7a1ca4eab0b694d4fb15f80f6faf68df, type: 2}
+    - {fileID: 11400000, guid: eff3a1338d6a56843bdbe738d044258f, type: 2}
+    - {fileID: 11400000, guid: 0b3612a51cb5afa4ca675cb2822ffc46, type: 2}
+    - {fileID: 11400000, guid: c4795fcf829a0904d8ff77ca442f2ab5, type: 2}
+    - {fileID: 11400000, guid: b9e21a0bbb2d1c5418101579a8caccc0, type: 2}
+    - {fileID: 11400000, guid: 5929c27660ada2c4ca07eb4333a26185, type: 2}
+    - {fileID: 11400000, guid: 875afa437c36b4c4485d05bda4e2c596, type: 2}
     bodyPartNameTextComponent: {fileID: 0}
     bodyPartCurrentIndex: 0
   - bodyPartName: Hair
@@ -1991,9 +1999,12 @@ MonoBehaviour:
     bodyPartCurrentIndex: 0
   - bodyPartName: Torso
     bodyPartOptions:
+    - {fileID: 11400000, guid: bc32bae8dd8f0ce41a514cf6fd504e3c, type: 2}
+    - {fileID: 11400000, guid: f1f84548f4c4a364e99aab31816c8bd7, type: 2}
+    - {fileID: 11400000, guid: fbb6efcfd8e11f940b375077b1d2f5ff, type: 2}
     - {fileID: 11400000, guid: 9089d8364fa1a6947a0ff57959a84aff, type: 2}
     - {fileID: 11400000, guid: be7870fc556a78446a0577df7d99d50e, type: 2}
-    - {fileID: 11400000, guid: ef68ab56c51c7284b90ecf76d8eefc39, type: 2}
+    - {fileID: 11400000, guid: bc32bae8dd8f0ce41a514cf6fd504e3c, type: 2}
     bodyPartNameTextComponent: {fileID: 0}
     bodyPartCurrentIndex: 0
   - bodyPartName: Legs
@@ -3463,8 +3474,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -316.69772}
+  m_SizeDelta: {x: 0, y: 633.395}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1635915957
 MonoBehaviour:
@@ -4070,6 +4081,7 @@ GameObject:
   - component: {fileID: 1876073236}
   - component: {fileID: 1876073235}
   - component: {fileID: 1876073234}
+  - component: {fileID: 1876073238}
   m_Layer: 5
   m_Name: InventoryPanel
   m_TagString: Untagged
@@ -4096,8 +4108,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -171.1569}
-  m_SizeDelta: {x: 3473.9, y: 679.0212}
+  m_AnchoredPosition: {x: 0, y: -177.64}
+  m_SizeDelta: {x: 3473.9, y: 735.36}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &1876073234
 MonoBehaviour:
@@ -4132,13 +4144,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Content: {fileID: 1635915956}
-  m_Horizontal: 1
+  m_Horizontal: 0
   m_Vertical: 1
   m_MovementType: 1
   m_Elasticity: 0.1
   m_Inertia: 1
   m_DecelerationRate: 0.135
-  m_ScrollSensitivity: 10
+  m_ScrollSensitivity: 25
   m_Viewport: {fileID: 0}
   m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 0}
@@ -4162,7 +4174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.56078434}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.78431374}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4187,6 +4199,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1876073232}
   m_CullTransparentMesh: 1
+--- !u!114 &1876073238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1876073232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &1878184178
 GameObject:
   m_ObjectHideFlags: 0

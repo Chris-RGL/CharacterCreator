@@ -12,13 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Torso 2
   m_EditorClassIdentifier: 
-  bodyPartName: Duck Shirt
+  bodyPartName: Dev Shirt
   bodyPartAnimationID: 2
-  bodyPartDescription: This shirt was given to UO students who initially joined the
-    Resu-Me app
+  bodyPartDescription: This is a special shirt given to developers
   allBodyPartAnimations:
   - {fileID: 7400000, guid: a30b381a0a0919c43bce052eef20523c, type: 2}
-  - {fileID: 7400000, guid: ab4d62146797fa44c9621755fa58d51b, type: 2}
-  - {fileID: 7400000, guid: 50372adcade4f0f4cbc6697e4982c0e8, type: 2}
-  - {fileID: 7400000, guid: 8d301c8e795a92542a33e7cf6f3ca05b, type: 2}
   cachedInventorySprite: {fileID: 504262309980026440, guid: aa2e9472aec6a504a92477681b0d4e00, type: 3}

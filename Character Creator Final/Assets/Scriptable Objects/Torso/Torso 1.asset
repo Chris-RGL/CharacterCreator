@@ -12,15 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Torso 1
   m_EditorClassIdentifier: 
-  bodyPartName: Green Shirt
+  bodyPartName: White Shirt
   bodyPartAnimationID: 1
-  bodyPartDescription: 
+  bodyPartDescription: White Shirt
   allBodyPartAnimations:
-  - {fileID: 7400000, guid: eccd2704ddaa5a74b8d42932fe438999, type: 2}
-  - {fileID: 7400000, guid: 01935b24bcbdc354cb283cacf2e175ac, type: 2}
-  - {fileID: 7400000, guid: 473a4d9153c614d4790868cf56bd2e2c, type: 2}
-  - {fileID: 7400000, guid: cde36def85458514b8a3a06a6b1955d5, type: 2}
-  - {fileID: 7400000, guid: cbfd8d1600a1e814ab7eeeaf8e5d4573, type: 2}
-  - {fileID: 7400000, guid: 78c259a53ea7cc1468a87ab09f02ad9a, type: 2}
-  - {fileID: 7400000, guid: 8b350d09a19b93144a1eb2068bc9c792, type: 2}
-  - {fileID: 7400000, guid: 1a0e2f5eafc63c44a8f651c4c1c502b5, type: 2}
+  - {fileID: 7400000, guid: 6d3a7adfcdc562347aebefc1ff5ecc7b, type: 2}
+  cachedInventorySprite: {fileID: 323365803, guid: 9ac314843729e4a48ad43b40f5120b17, type: 3}

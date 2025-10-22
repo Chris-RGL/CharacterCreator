@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Torso 4
   m_EditorClassIdentifier: 
-  bodyPartName: Rainbow Goop Shirt
+  bodyPartName: White UO Shirt
   bodyPartAnimationID: 4
-  bodyPartDescription: This will be a limited edition shirt
+  bodyPartDescription: White UO Shirt
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 008396427ff82de489141b578f026fea, type: 2}
   cachedInventorySprite: {fileID: 21300000, guid: d2245a67e6ff46143b3a0349d02e4d7a, type: 3}
