@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Manages unlocked items and integrates with user save system
-/// This can be extended to work with your existing Firebase save system
+/// Manages unlocked items and integrates with Firebase save system
+/// Now syncs directly with FirebaseDataManager for persistence
 /// </summary>
 public class UnlockableItemsManager : MonoBehaviour
 {
@@ -28,10 +28,24 @@ public class UnlockableItemsManager : MonoBehaviour
         }
     }
 
-    private void Start()
+    /// <summary>
+    /// Load unlocked items from Firebase (called by FirebaseDataManager)
+    /// </summary>
+    public void LoadUnlockedItemsFromFirebase(string[] unlockableIDs)
     {
-        // Load unlocked items from save system
-        LoadUnlockedItems();
+        unlockedItems.Clear();
+
+        if (unlockableIDs != null)
+        {
+            foreach (string id in unlockableIDs)
+            {
+                if (!string.IsNullOrEmpty(id))
+                {
+                    unlockedItems.Add(id);
+                }
+            }
+            Debug.Log($"UnlockableItemsManager: Loaded {unlockedItems.Count} unlocked items from Firebase");
+        }
     }
 
     /// <summary>
@@ -46,7 +60,7 @@ public class UnlockableItemsManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Unlock an item and save to user data
+    /// Unlock an item and save to Firebase
     /// </summary>
     public void UnlockItem(string unlockableID)
     {
@@ -59,9 +73,14 @@ public class UnlockableItemsManager : MonoBehaviour
         if (unlockedItems.Add(unlockableID))
         {
             Debug.Log($"UnlockableItemsManager: Unlocked item {unlockableID}");
-            SaveUnlockedItems();
 
-            // Optionally trigger an event for UI updates
+            // Save to Firebase via FirebaseDataManager
+            if (FirebaseDataManager.Instance != null)
+            {
+                FirebaseDataManager.Instance.UnlockItem(unlockableID);
+            }
+
+            // Trigger event for UI updates
             OnItemUnlocked?.Invoke(unlockableID);
         }
     }
@@ -79,13 +98,25 @@ public class UnlockableItemsManager : MonoBehaviour
             {
                 Debug.Log($"UnlockableItemsManager: Unlocked item {id}");
                 anyUnlocked = true;
+
+                // Save each to Firebase
+                if (FirebaseDataManager.Instance != null)
+                {
+                    FirebaseDataManager.Instance.UnlockItem(id);
+                }
+
                 OnItemUnlocked?.Invoke(id);
             }
         }
 
         if (anyUnlocked)
         {
-            SaveUnlockedItems();
+            // Refresh body parts display
+            BodyPartsSelector selector = FindObjectOfType<BodyPartsSelector>();
+            if (selector != null)
+            {
+                selector.RefreshAvailableBodyParts();
+            }
         }
     }
 
@@ -106,88 +137,23 @@ public class UnlockableItemsManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Load unlocked items from save system
-    /// </summary>
-    private void LoadUnlockedItems()
-    {
-        unlockedItems.Clear();
-
-        // METHOD 1: PlayerPrefs (simple, but limited)
-        string unlockedItemsJson = PlayerPrefs.GetString("UnlockedItems", "");
-
-        if (!string.IsNullOrEmpty(unlockedItemsJson))
-        {
-            try
-            {
-                UnlockedItemsData data = JsonUtility.FromJson<UnlockedItemsData>(unlockedItemsJson);
-                if (data != null && data.unlockableIDs != null)
-                {
-                    foreach (string id in data.unlockableIDs)
-                    {
-                        unlockedItems.Add(id);
-                    }
-                    Debug.Log($"UnlockableItemsManager: Loaded {unlockedItems.Count} unlocked items from PlayerPrefs");
-                }
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError($"UnlockableItemsManager: Failed to load unlocked items - {e.Message}");
-            }
-        }
-
-        // METHOD 2: Firebase Integration (if using FirebaseDataManager)
-        // Uncomment and modify if you want to integrate with Firebase
-        /*
-        if (FirebaseDataManager.Instance != null && FirebaseDataManager.Instance.IsDataLoaded())
-        {
-            string[] firebaseUnlockedItems = FirebaseDataManager.Instance.GetUnlockedItems();
-            if (firebaseUnlockedItems != null)
-            {
-                foreach (string id in firebaseUnlockedItems)
-                {
-                    unlockedItems.Add(id);
-                }
-                Debug.Log($"UnlockableItemsManager: Loaded {unlockedItems.Count} unlocked items from Firebase");
-            }
-        }
-        */
-    }
-
-    /// <summary>
-    /// Save unlocked items to save system
-    /// </summary>
-    private void SaveUnlockedItems()
-    {
-        // METHOD 1: PlayerPrefs
-        UnlockedItemsData data = new UnlockedItemsData
-        {
-            unlockableIDs = unlockedItems.ToArray()
-        };
-
-        string json = JsonUtility.ToJson(data);
-        PlayerPrefs.SetString("UnlockedItems", json);
-        PlayerPrefs.Save();
-
-        Debug.Log($"UnlockableItemsManager: Saved {unlockedItems.Count} unlocked items to PlayerPrefs");
-
-        // METHOD 2: Firebase Integration (if using FirebaseDataManager)
-        // Uncomment and modify if you want to integrate with Firebase
-        /*
-        if (FirebaseDataManager.Instance != null)
-        {
-            FirebaseDataManager.Instance.UpdateUnlockedItems(unlockedItems.ToArray());
-        }
-        */
-    }
-
-    /// <summary>
     /// Clear all unlocked items (for testing or reset purposes)
+    /// WARNING: This will clear from Firebase too!
     /// </summary>
     public void ClearAllUnlockedItems()
     {
         unlockedItems.Clear();
-        PlayerPrefs.DeleteKey("UnlockedItems");
-        PlayerPrefs.Save();
+
+        if (FirebaseDataManager.Instance != null && FirebaseDataManager.Instance.IsDataLoaded())
+        {
+            UserProfileData profile = FirebaseDataManager.Instance.GetCurrentProfile();
+            if (profile != null)
+            {
+                profile.unlockedItems.Clear();
+                FirebaseDataManager.Instance.ForceSave();
+            }
+        }
+
         Debug.Log("UnlockableItemsManager: Cleared all unlocked items");
     }
 
@@ -214,16 +180,14 @@ public class UnlockableItemsManager : MonoBehaviour
     [ContextMenu("Debug: Clear All Unlocked Items")]
     private void DebugClearAllUnlockedItems()
     {
-        ClearAllUnlockedItems();
+        if (UnityEditor.EditorUtility.DisplayDialog(
+            "Clear All Unlocked Items",
+            "This will clear all unlocked items from Firebase too! Are you sure?",
+            "Yes, Clear",
+            "Cancel"))
+        {
+            ClearAllUnlockedItems();
+        }
     }
 #endif
-}
-
-/// <summary>
-/// Data structure for serializing unlocked items
-/// </summary>
-[System.Serializable]
-public class UnlockedItemsData
-{
-    public string[] unlockableIDs;
 }

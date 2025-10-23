@@ -11,6 +11,7 @@ public class FirebaseDataManager : MonoBehaviour
     [SerializeField] private float autoSaveDelay = 2f; // Delay before auto-saving
 
     private string currentUserId = "";
+    private string currentUserEmail = ""; // NEW: Store user email
     private UserProfileData currentUserProfile;
     private bool isDataLoaded = false;
     private float autoSaveTimer = 0f;
@@ -49,17 +50,20 @@ public class FirebaseDataManager : MonoBehaviour
     /// <summary>
     /// Initialize user data after login - Called by FirebaseAuthManager
     /// </summary>
-    public void InitializeUserData(string userId)
+    public void InitializeUserData(string userId, string userEmail = "")
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         currentUserId = userId;
-        if (showDebugLogs) Debug.Log($"Initializing data for user: {userId}");
+        currentUserEmail = userEmail; // NEW
+        if (showDebugLogs) Debug.Log($"Initializing data for user: {userId} ({userEmail})");
         LoadUserData();
 #else
         if (showDebugLogs) Debug.LogWarning("Firebase only works in WebGL builds");
         // Create default profile for editor testing
         currentUserId = "editor_test_user";
+        currentUserEmail = "test@example.com";
         currentUserProfile = new UserProfileData();
+        currentUserProfile.userEmail = currentUserEmail;
         isDataLoaded = true;
 #endif
     }
@@ -106,8 +110,9 @@ public class FirebaseDataManager : MonoBehaviour
             return;
         }
 
-        // Update timestamp
+        // Update timestamp and email
         currentUserProfile.lastSavedTimestamp = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        currentUserProfile.userEmail = currentUserEmail;
 
         // Convert to JSON
         string jsonData = JsonUtility.ToJson(currentUserProfile);
@@ -160,6 +165,7 @@ public class FirebaseDataManager : MonoBehaviour
                 // New user - create default profile
                 if (showDebugLogs) Debug.Log("No existing data found. Creating new profile.");
                 currentUserProfile = new UserProfileData();
+                currentUserProfile.userEmail = currentUserEmail;
                 isDataLoaded = true;
                 SaveUserData(); // Create initial save
             }
@@ -167,8 +173,25 @@ public class FirebaseDataManager : MonoBehaviour
             {
                 // Existing user - load their data
                 currentUserProfile = JsonUtility.FromJson<UserProfileData>(jsonData);
+
+                // Initialize unlocked items list if null (for backwards compatibility)
+                if (currentUserProfile.unlockedItems == null)
+                {
+                    currentUserProfile.unlockedItems = new List<string>();
+                }
+
+                // Update email if it changed
+                if (currentUserProfile.userEmail != currentUserEmail)
+                {
+                    currentUserProfile.userEmail = currentUserEmail;
+                    MarkDataDirty();
+                }
+
                 isDataLoaded = true;
                 if (showDebugLogs) Debug.Log("User profile loaded successfully");
+
+                // Sync unlocked items to UnlockableItemsManager
+                SyncUnlockedItemsToManager();
 
                 // Apply loaded data to game
                 ApplyLoadedData();
@@ -178,6 +201,7 @@ public class FirebaseDataManager : MonoBehaviour
         {
             Debug.LogError($"Error parsing user data: {e.Message}");
             currentUserProfile = new UserProfileData();
+            currentUserProfile.userEmail = currentUserEmail;
             isDataLoaded = true;
         }
     }
@@ -188,6 +212,7 @@ public class FirebaseDataManager : MonoBehaviour
 
         // Create default profile on load failure
         currentUserProfile = new UserProfileData();
+        currentUserProfile.userEmail = currentUserEmail;
         isDataLoaded = true;
     }
 
@@ -211,7 +236,11 @@ public class FirebaseDataManager : MonoBehaviour
         BodyPartsSelector selector = FindObjectOfType<BodyPartsSelector>();
         if (selector != null)
         {
-            Debug.Log("Found BodyPartsSelector, applying body parts...");
+            Debug.Log("Found BodyPartsSelector, filtering and applying body parts...");
+
+            // CRITICAL: Filter body parts first to only show unlocked items
+            selector.FilterBodyPartsByUnlockStatus();
+
             Debug.Log($"Applying: Body={currentUserProfile.currentBodyPartId}, Hair={currentUserProfile.currentHairPartId}, Torso={currentUserProfile.currentTorsoPartId}, Legs={currentUserProfile.currentLegsPartId}");
 
             // Find and apply body parts by their animation IDs
@@ -292,6 +321,94 @@ public class FirebaseDataManager : MonoBehaviour
         Debug.LogWarning($"Could not find body part with animation ID {animationId} at part index {partIndex}");
     }
 
+    // ===== UNLOCKED ITEMS MANAGEMENT =====
+
+    /// <summary>
+    /// Sync unlocked items from Firebase to UnlockableItemsManager
+    /// </summary>
+    private void SyncUnlockedItemsToManager()
+    {
+        if (UnlockableItemsManager.Instance != null && currentUserProfile.unlockedItems != null)
+        {
+            UnlockableItemsManager.Instance.LoadUnlockedItemsFromFirebase(currentUserProfile.unlockedItems.ToArray());
+            Debug.Log($"Synced {currentUserProfile.unlockedItems.Count} unlocked items to UnlockableItemsManager");
+        }
+    }
+
+    /// <summary>
+    /// Unlock an item for the current user
+    /// </summary>
+    public void UnlockItem(string unlockableID)
+    {
+        if (!isDataLoaded)
+        {
+            Debug.LogWarning("Cannot unlock item: Data not loaded yet");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(unlockableID))
+        {
+            Debug.LogWarning("Cannot unlock item: Unlockable ID is empty");
+            return;
+        }
+
+        if (currentUserProfile.unlockedItems == null)
+        {
+            currentUserProfile.unlockedItems = new List<string>();
+        }
+
+        if (!currentUserProfile.unlockedItems.Contains(unlockableID))
+        {
+            currentUserProfile.unlockedItems.Add(unlockableID);
+            Debug.Log($"Unlocked item: {unlockableID}");
+
+            // Sync to UnlockableItemsManager
+            if (UnlockableItemsManager.Instance != null)
+            {
+                UnlockableItemsManager.Instance.UnlockItem(unlockableID);
+            }
+
+            // Refresh body parts selector to show newly unlocked items
+            BodyPartsSelector selector = FindObjectOfType<BodyPartsSelector>();
+            if (selector != null)
+            {
+                selector.RefreshAvailableBodyParts();
+            }
+
+            // Save immediately
+            ForceSave();
+        }
+        else
+        {
+            Debug.Log($"Item {unlockableID} already unlocked");
+        }
+    }
+
+    /// <summary>
+    /// Check if an item is unlocked
+    /// </summary>
+    public bool IsItemUnlocked(string unlockableID)
+    {
+        if (string.IsNullOrEmpty(unlockableID))
+            return true; // Base items are always unlocked
+
+        if (!isDataLoaded || currentUserProfile == null || currentUserProfile.unlockedItems == null)
+            return false;
+
+        return currentUserProfile.unlockedItems.Contains(unlockableID);
+    }
+
+    /// <summary>
+    /// Get all unlocked item IDs
+    /// </summary>
+    public string[] GetUnlockedItems()
+    {
+        if (!isDataLoaded || currentUserProfile == null || currentUserProfile.unlockedItems == null)
+            return new string[0];
+
+        return currentUserProfile.unlockedItems.ToArray();
+    }
+
     // ===== PUBLIC UPDATE METHODS =====
 
     public void UpdateCurrentCharacter(int bodyId, int hairId, int torsoId, int legsId)
@@ -340,6 +457,11 @@ public class FirebaseDataManager : MonoBehaviour
     public string GetCurrentUserId()
     {
         return currentUserId;
+    }
+
+    public string GetCurrentUserEmail()
+    {
+        return currentUserEmail;
     }
 
     /// <summary>

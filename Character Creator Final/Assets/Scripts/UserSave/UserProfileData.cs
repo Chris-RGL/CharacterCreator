@@ -18,6 +18,12 @@ public class UserProfileData
     public ShowcasePedestalData centerPedestal;
     public ShowcasePedestalData rightPedestal;
 
+    // Unlocked items (NEW)
+    public List<string> unlockedItems;
+
+    // User identification (NEW)
+    public string userEmail; // For admin unlock system
+
     // Metadata
     public long lastSavedTimestamp;
 
@@ -27,6 +33,8 @@ public class UserProfileData
         leftPedestal = new ShowcasePedestalData();
         centerPedestal = new ShowcasePedestalData();
         rightPedestal = new ShowcasePedestalData();
+        unlockedItems = new List<string>(); // Initialize unlocked items list
+        userEmail = "";
         lastSavedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     }
 }

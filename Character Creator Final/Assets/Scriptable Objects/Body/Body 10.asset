@@ -15,7 +15,7 @@ MonoBehaviour:
   bodyPartName: Dev Skin
   bodyPartAnimationID: 10
   bodyPartDescription: This was given to the developers of Showcase
-  isUnlockable: 1
+  isUnlockable: 0
   unlockableID: a3280f45
   clubID: club_a3280f45
   allBodyPartAnimations:

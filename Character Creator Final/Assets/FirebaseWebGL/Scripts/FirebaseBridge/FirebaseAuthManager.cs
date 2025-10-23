@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using FirebaseWebGL.Scripts.Objects;
 
 public class FirebaseAuthManager : MonoBehaviour
@@ -233,36 +233,40 @@ public class FirebaseAuthManager : MonoBehaviour
         ShowMessage(userMessage);
     }
 
-    void OnUserSignedIn(string userData)
+    void OnUserSignedIn(string userJson)
     {
-        isSignedIn = true;
-        currentUserData = userData;
+        if (showDebugLogs) Debug.Log($"User signed in: {userJson}");
 
-        if (showDebugLogs) Debug.Log($"User signed in: {userData}");
-
-        // NEW: Parse the JSON to extract UID
         try
         {
-            FirebaseUser user = JsonUtility.FromJson<FirebaseUser>(userData);
-            currentUserId = user.uid;
-            currentUserEmail = user.email;
+            // Parse the Firebase user data
+            FirebaseUser user = JsonUtility.FromJson<FirebaseUser>(userJson);
 
-            if (showDebugLogs) Debug.Log($"User ID extracted: {currentUserId}");
+            // Store user info
+            isSignedIn = true;
+            currentUserId = user.uid;  // ← Store the UID
+            currentUserEmail = user.email;  // ← Store the email
+            currentUserData = userJson;
 
-            // NEW: Initialize user data after authentication
-            // This will start loading data in the background
+            if (showDebugLogs)
+            {
+                Debug.Log($"User ID: {currentUserId}");
+                Debug.Log($"Email: {currentUserEmail}");
+            }
+
+            // ✨ NEW: Initialize FirebaseDataManager with both userId and email
             if (FirebaseDataManager.Instance != null)
             {
-                FirebaseDataManager.Instance.InitializeUserData(currentUserId);
+                FirebaseDataManager.Instance.InitializeUserData(currentUserId, currentUserEmail);
             }
             else
             {
-                Debug.LogError("FirebaseDataManager not found! Make sure it exists in your login scene.");
+                Debug.LogError("FirebaseDataManager not found! Make sure it's in the scene.");
             }
         }
         catch (System.Exception e)
         {
-            Debug.LogError($"Failed to parse user data: {e.Message}");
+            Debug.LogError($"Error parsing user data: {e.Message}");
         }
     }
 
