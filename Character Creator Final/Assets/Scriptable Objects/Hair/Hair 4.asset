@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Bald
   bodyPartAnimationID: 4
   bodyPartDescription: Bald
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: e122fe8c6b593954bb1a08c2b664b570, type: 2}
   cachedInventorySprite: {fileID: 0}

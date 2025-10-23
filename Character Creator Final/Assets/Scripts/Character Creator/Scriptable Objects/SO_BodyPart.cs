@@ -19,6 +19,11 @@ public class SO_BodyPart : ScriptableObject
     [TextArea(2, 4)]
     public string bodyPartDescription = "";
 
+    [Header("Unlockable Settings")] // NEW
+    public bool isUnlockable = false; // false = base/default item (unlocked for everyone)
+    public string unlockableID; // Unique identifier for this unlockable (e.g., "unlock_body_001")
+    public string clubID; // Which club unlocks this (empty if base item or unlocked by default)
+
     // List Containing All Body Part Animations
     public List<AnimationClip> allBodyPartAnimations = new List<AnimationClip>();
 
@@ -38,6 +43,20 @@ public class SO_BodyPart : ScriptableObject
 #endif
 
         return cachedInventorySprite;
+    }
+
+    /// <summary>
+    /// Get the unlock description for this body part
+    /// </summary>
+    public string GetUnlockDescription()
+    {
+        if (!isUnlockable)
+            return "Default item (Unlocked)";
+
+        if (!string.IsNullOrEmpty(bodyPartDescription))
+            return bodyPartDescription;
+
+        return "Complete club activities to unlock";
     }
 
 #if UNITY_EDITOR

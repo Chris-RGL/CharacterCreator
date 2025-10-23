@@ -15,8 +15,11 @@ MonoBehaviour:
   clubID: club_a3280f45
   clubName: TestClub
   clubDescription: This is a test club to make sure it populates in the UI correctly
-  clubLogo: {fileID: 21300000, guid: 3fb52713e5d14844fb3a51d301bd7d9c, type: 3}
-  contactInfo: 
+  clubLogo: {fileID: -8982119477056946725, guid: 646f2a067f0b01e43a2e17801b3a9d4d, type: 3}
+  building: Lillis
+  floor: 1
+  room: 100
+  contactInfo: test@uoregon.edu
   isActive: 1
   websiteURL: 
   clubThemeColor: {r: 1, g: 1, b: 1, a: 1}

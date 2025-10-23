@@ -13,6 +13,11 @@ public class SO_Club : ScriptableObject
     [Header("Visual")]
     public Sprite clubLogo;
 
+    [Header("Location")] // NEW
+    public string building;
+    public string floor;
+    public string room;
+
     [Header("Contact Information")]
     [TextArea(2, 4)]
     public string contactInfo; // For internal use only
@@ -35,5 +40,24 @@ public class SO_Club : ScriptableObject
         return !string.IsNullOrEmpty(clubID) &&
                !string.IsNullOrEmpty(clubName) &&
                clubLogo != null;
+    }
+
+    /// <summary>
+    /// Get formatted location string
+    /// </summary>
+    public string GetFormattedLocation()
+    {
+        if (string.IsNullOrEmpty(building))
+            return "Location not specified";
+
+        string location = building;
+
+        if (!string.IsNullOrEmpty(floor))
+            location += $", Floor {floor}";
+
+        if (!string.IsNullOrEmpty(room))
+            location += $", Room {room}";
+
+        return location;
     }
 }

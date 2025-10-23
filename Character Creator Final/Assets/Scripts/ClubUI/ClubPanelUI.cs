@@ -9,6 +9,9 @@ public class ClubPanelUI : MonoBehaviour
     [Header("Data Source")]
     [SerializeField] private SO_ClubDatabase clubDatabase;
 
+    [Header("Detail Panel Reference")]
+    [SerializeField] private ClubDetailPanelUI clubDetailPanel; // Direct reference to detail panel
+
     [Header("UI References")]
     [SerializeField] private Transform gridContent; // Parent of grid cells (inside ScrollRect)
     [SerializeField] private ScrollRect scrollRect;
@@ -141,9 +144,15 @@ public class ClubPanelUI : MonoBehaviour
 
         Debug.Log($"Club selected: {club.clubName}");
 
-        // TODO: In the future, open a detail panel here
-        // For now, just log the selection
-        // Example: ClubDetailPanel.Instance.ShowClubDetails(club);
+        // MODIFIED: Open club detail panel using direct reference
+        if (clubDetailPanel != null)
+        {
+            clubDetailPanel.ShowClubDetails(club);
+        }
+        else
+        {
+            Debug.LogError("ClubPanelUI: ClubDetailPanel reference is not assigned! Please assign it in the Inspector.");
+        }
 
         // Optional: Update visual selection state
         UpdateCellSelection(club);
