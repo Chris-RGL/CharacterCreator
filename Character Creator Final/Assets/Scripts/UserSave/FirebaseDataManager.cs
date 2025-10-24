@@ -9,6 +9,7 @@ public class FirebaseDataManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private bool showDebugLogs = true;
     [SerializeField] private float autoSaveDelay = 2f; // Delay before auto-saving
+    [SerializeField] private float sceneLoadDelay = 0.5f; // NEW: Delay before applying data after scene load
 
     private string currentUserId = "";
     private string currentUserEmail = ""; // NEW: Store user email
@@ -193,8 +194,9 @@ public class FirebaseDataManager : MonoBehaviour
                 // Sync unlocked items to UnlockableItemsManager
                 SyncUnlockedItemsToManager();
 
-                // Apply loaded data to game
-                ApplyLoadedData();
+                // CRITICAL FIX: Use delayed invoke to apply data after scene is ready
+                // This prevents the crash from trying to update body parts too early
+                Invoke(nameof(ApplyLoadedDataDelayed), sceneLoadDelay);
             }
         }
         catch (System.Exception e)
@@ -228,6 +230,15 @@ public class FirebaseDataManager : MonoBehaviour
 
     // ===== DATA APPLICATION =====
 
+    /// <summary>
+    /// Delayed data application - called after short delay to ensure scene is ready
+    /// </summary>
+    private void ApplyLoadedDataDelayed()
+    {
+        if (showDebugLogs) Debug.Log("FirebaseDataManager: Applying loaded data (delayed)");
+        ApplyLoadedData();
+    }
+
     private void ApplyLoadedData()
     {
         Debug.Log("ApplyLoadedData called - attempting to apply user profile data");
@@ -238,8 +249,9 @@ public class FirebaseDataManager : MonoBehaviour
         {
             Debug.Log("Found BodyPartsSelector, filtering and applying body parts...");
 
-            // CRITICAL: Filter body parts first to only show unlocked items
-            selector.FilterBodyPartsByUnlockStatus();
+            // CRITICAL FIX: Don't call FilterBodyPartsByUnlockStatus here!
+            // BodyPartsSelector already does this in its Start() method
+            // Calling it again causes the crash
 
             Debug.Log($"Applying: Body={currentUserProfile.currentBodyPartId}, Hair={currentUserProfile.currentHairPartId}, Torso={currentUserProfile.currentTorsoPartId}, Legs={currentUserProfile.currentLegsPartId}");
 
@@ -249,7 +261,7 @@ public class FirebaseDataManager : MonoBehaviour
             ApplyBodyPartById(2, currentUserProfile.currentTorsoPartId, selector);
             ApplyBodyPartById(3, currentUserProfile.currentLegsPartId, selector);
 
-            // Update visual
+            // Update visual - BodyPartsManager should be ready now
             BodyPartsManager manager = FindObjectOfType<BodyPartsManager>();
             if (manager != null)
             {
@@ -318,7 +330,13 @@ public class FirebaseDataManager : MonoBehaviour
             }
         }
 
-        Debug.LogWarning($"Could not find body part with animation ID {animationId} at part index {partIndex}");
+        Debug.LogWarning($"Could not find body part with animation ID {animationId} at part index {partIndex}. Using first available option.");
+
+        // FALLBACK: If we can't find the saved part (maybe it's locked now?), use first available
+        if (selection.bodyPartOptions.Length > 0)
+        {
+            selector.SelectBodyPart(partIndex, 0);
+        }
     }
 
     // ===== UNLOCKED ITEMS MANAGEMENT =====
@@ -472,7 +490,9 @@ public class FirebaseDataManager : MonoBehaviour
         if (isDataLoaded && currentUserProfile != null)
         {
             Debug.Log("Manually reapplying loaded data...");
-            ApplyLoadedData();
+
+            // Use delayed invoke to ensure scene components are ready
+            Invoke(nameof(ApplyLoadedDataDelayed), sceneLoadDelay);
         }
         else
         {

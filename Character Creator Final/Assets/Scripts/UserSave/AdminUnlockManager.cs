@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Backend manager for admin unlock operations
-/// Handles Firebase operations for unlocking items for users by email
+/// Handles Firebase operations for unlocking items for users by email or userId
 /// </summary>
 public class AdminUnlockManager : MonoBehaviour
 {
@@ -20,8 +20,10 @@ public class AdminUnlockManager : MonoBehaviour
     // Callbacks for current operation
     private Action<string, string> currentSuccessCallback;
     private Action<string> currentFailureCallback;
+    private Action<string> currentEmailLookupCallback; // NEW: For email lookup
     private string currentUserEmail;
     private string currentItemID;
+    private string currentLookupEmail; // NEW: Store email being looked up
 
     private void Awake()
     {
@@ -34,6 +36,44 @@ public class AdminUnlockManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+    }
+
+    /// <summary>
+    /// NEW: Look up a user ID by their email address
+    /// Uses Firebase query to find user by email field
+    /// </summary>
+    public void LookupUserIdByEmail(string email, Action<string> onSuccess, Action<string> onFailure)
+    {
+        if (string.IsNullOrEmpty(email))
+        {
+            onFailure?.Invoke("Email is empty");
+            return;
+        }
+
+        currentLookupEmail = email;
+        currentEmailLookupCallback = onSuccess;
+        currentFailureCallback = onFailure;
+
+        if (showDebugLogs)
+            Debug.Log($"AdminUnlockManager: Looking up user ID for email: {email}");
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Use QueryDocumentsByField to search for user by email
+        FirebaseFirestore.QueryDocumentsByField(
+            COLLECTION_PATH,      // Collection: userProfiles
+            "userEmail",          // Field name
+            email,                // Field value to match
+            gameObject.name,
+            "OnEmailLookupSuccess",
+            "OnEmailLookupFailed"
+        );
+#else
+        // Editor testing mode
+        if (showDebugLogs)
+            Debug.Log("[Editor Mode] Simulating email lookup");
+
+        SimulateEditorEmailLookup(email);
+#endif
     }
 
     /// <summary>
@@ -101,6 +141,56 @@ public class AdminUnlockManager : MonoBehaviour
     }
 
     /// <summary>
+    /// NEW: Callback when email lookup succeeds
+    /// </summary>
+    private void OnEmailLookupSuccess(string result)
+    {
+        if (showDebugLogs)
+            Debug.Log($"Email lookup result: {result}");
+
+        try
+        {
+            // Check if result is null or empty
+            if (string.IsNullOrEmpty(result) || result == "null")
+            {
+                currentFailureCallback?.Invoke($"No user found with email: {currentLookupEmail}");
+                return;
+            }
+
+            // Parse the JSON result
+            // Expected format: {"found": true, "documentId": "userId123", "data": {...}}
+            QueryResult queryResult = JsonUtility.FromJson<QueryResult>(result);
+
+            if (queryResult == null || !queryResult.found || string.IsNullOrEmpty(queryResult.documentId))
+            {
+                currentFailureCallback?.Invoke($"No user found with email: {currentLookupEmail}");
+                return;
+            }
+
+            string userId = queryResult.documentId;
+
+            if (showDebugLogs)
+                Debug.Log($"Found user ID '{userId}' for email '{currentLookupEmail}'");
+
+            currentEmailLookupCallback?.Invoke(userId);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Error parsing email lookup result: {e.Message}");
+            currentFailureCallback?.Invoke($"Error parsing lookup result: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// NEW: Callback when email lookup fails
+    /// </summary>
+    private void OnEmailLookupFailed(string error)
+    {
+        Debug.LogError($"Email lookup failed: {error}");
+        currentFailureCallback?.Invoke($"Email lookup failed: {error}");
+    }
+
+    /// <summary>
     /// Callback when unlock succeeds
     /// </summary>
     private void OnUnlockSuccess(string result)
@@ -138,7 +228,6 @@ public class AdminUnlockManager : MonoBehaviour
         };
 
         string logJson = JsonUtility.ToJson(log);
-        string logDocId = $"{currentUserEmail}_{currentItemID}_{log.timestamp}";
 
         FirebaseFirestore.AddDocument(
             ADMIN_LOG_COLLECTION,
@@ -179,6 +268,23 @@ public class AdminUnlockManager : MonoBehaviour
     {
         currentSuccessCallback?.Invoke(currentUserEmail, currentItemID);
     }
+
+    /// <summary>
+    /// NEW: Editor simulation for email lookup
+    /// </summary>
+    private void SimulateEditorEmailLookup(string email)
+    {
+        Debug.Log($"[EDITOR SIMULATION] Looking up user ID for email: {email}");
+
+        // Simulate a short delay
+        Invoke(nameof(SimulateEditorLookupSuccess), 0.3f);
+    }
+
+    private void SimulateEditorLookupSuccess()
+    {
+        string simulatedUserId = "editor_user_" + currentLookupEmail.GetHashCode().ToString().Replace("-", "");
+        currentEmailLookupCallback?.Invoke(simulatedUserId);
+    }
 }
 
 /// <summary>
@@ -191,4 +297,15 @@ public class AdminUnlockLog
     public string itemID;
     public long timestamp;
     public string adminId;
+}
+
+/// <summary>
+/// Query result structure for Firebase query responses
+/// </summary>
+[Serializable]
+public class QueryResult
+{
+    public bool found;
+    public string documentId;
+    // data field is present but we don't need to parse it
 }

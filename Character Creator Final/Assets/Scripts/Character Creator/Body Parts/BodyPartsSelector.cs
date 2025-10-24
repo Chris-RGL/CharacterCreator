@@ -1,5 +1,6 @@
 // Code written by tutmo (youtube.com/tutmo)
 // Modified to support inventory system, Firebase auto-save, and unlockable items filtering
+// FIXED: Resolved WebGL crash caused by premature BodyPartsManager calls during scene load
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,16 +25,12 @@ public class BodyPartsSelector : MonoBehaviour
     // Cache the BodyPartsManager reference
     private BodyPartsManager bodyPartsManager;
 
+    // NEW: Track initialization state
+    private bool isInitialized = false;
+    private bool isFilteringInProgress = false;
+
     private void Awake()
     {
-        // Cache the BodyPartsManager reference early
-        bodyPartsManager = FindObjectOfType<BodyPartsManager>();
-
-        if (bodyPartsManager == null)
-        {
-            Debug.LogWarning("BodyPartsSelector: BodyPartsManager not found in scene!");
-        }
-
         // Store original options before filtering
         for (int i = 0; i < bodyPartSelections.Length; i++)
         {
@@ -46,6 +43,14 @@ public class BodyPartsSelector : MonoBehaviour
 
     private void Start()
     {
+        // IMPORTANT: Cache BodyPartsManager AFTER scene is fully loaded
+        bodyPartsManager = FindObjectOfType<BodyPartsManager>();
+
+        if (bodyPartsManager == null)
+        {
+            Debug.LogError("BodyPartsSelector: BodyPartsManager not found in scene! Body part visuals will not update.");
+        }
+
         // Filter body part options based on unlock status
         FilterBodyPartsByUnlockStatus();
 
@@ -54,6 +59,8 @@ public class BodyPartsSelector : MonoBehaviour
         {
             GetCurrentBodyParts(i);
         }
+
+        isInitialized = true;
     }
 
     /// <summary>
@@ -62,45 +69,65 @@ public class BodyPartsSelector : MonoBehaviour
     /// </summary>
     public void FilterBodyPartsByUnlockStatus()
     {
-        filteredBodyPartOptions.Clear();
-
-        for (int partIndex = 0; partIndex < bodyPartSelections.Length; partIndex++)
+        // Prevent recursive filtering calls
+        if (isFilteringInProgress)
         {
-            if (bodyPartSelections[partIndex] == null || bodyPartSelections[partIndex].bodyPartOptions == null)
-                continue;
-
-            List<SO_BodyPart> availableParts = new List<SO_BodyPart>();
-
-            // Use ORIGINAL options, not filtered ones
-            SO_BodyPart[] optionsToCheck = originalBodyPartOptions.ContainsKey(partIndex)
-                ? originalBodyPartOptions[partIndex]
-                : bodyPartSelections[partIndex].bodyPartOptions;
-
-            foreach (SO_BodyPart bodyPart in optionsToCheck)
-            {
-                if (bodyPart == null)
-                    continue;
-
-                // Include if:
-                // 1. Not unlockable (base item), OR
-                // 2. User has unlocked it
-                if (!bodyPart.isUnlockable || IsItemUnlocked(bodyPart.unlockableID))
-                {
-                    availableParts.Add(bodyPart);
-                }
-            }
-
-            // Cache filtered options
-            filteredBodyPartOptions[partIndex] = availableParts.ToArray();
-
-            // Replace the body part selection's options with filtered list
-            bodyPartSelections[partIndex].bodyPartOptions = filteredBodyPartOptions[partIndex];
-
-            Debug.Log($"BodyPartsSelector: Category {partIndex} - {availableParts.Count} available parts (filtered)");
+            Debug.LogWarning("BodyPartsSelector: Filtering already in progress, skipping duplicate call");
+            return;
         }
 
-        // Validate current selections are still available
-        ValidateCurrentSelections();
+        isFilteringInProgress = true;
+
+        try
+        {
+            filteredBodyPartOptions.Clear();
+
+            for (int partIndex = 0; partIndex < bodyPartSelections.Length; partIndex++)
+            {
+                if (bodyPartSelections[partIndex] == null || bodyPartSelections[partIndex].bodyPartOptions == null)
+                    continue;
+
+                List<SO_BodyPart> availableParts = new List<SO_BodyPart>();
+
+                // Use ORIGINAL options, not filtered ones
+                SO_BodyPart[] optionsToCheck = originalBodyPartOptions.ContainsKey(partIndex)
+                    ? originalBodyPartOptions[partIndex]
+                    : bodyPartSelections[partIndex].bodyPartOptions;
+
+                foreach (SO_BodyPart bodyPart in optionsToCheck)
+                {
+                    if (bodyPart == null)
+                        continue;
+
+                    // Include if:
+                    // 1. Not unlockable (base item), OR
+                    // 2. User has unlocked it
+                    if (!bodyPart.isUnlockable || IsItemUnlocked(bodyPart.unlockableID))
+                    {
+                        availableParts.Add(bodyPart);
+                    }
+                }
+
+                // Cache filtered options
+                filteredBodyPartOptions[partIndex] = availableParts.ToArray();
+
+                // Replace the body part selection's options with filtered list
+                bodyPartSelections[partIndex].bodyPartOptions = filteredBodyPartOptions[partIndex];
+
+                Debug.Log($"BodyPartsSelector: Category {partIndex} - {availableParts.Count} available parts (filtered)");
+            }
+
+            // Validate current selections are still available
+            // CRITICAL FIX: Only call this if we're initialized and have bodyPartsManager
+            if (isInitialized)
+            {
+                ValidateCurrentSelections();
+            }
+        }
+        finally
+        {
+            isFilteringInProgress = false;
+        }
     }
 
     /// <summary>
@@ -135,14 +162,39 @@ public class BodyPartsSelector : MonoBehaviour
             {
                 Debug.Log($"BodyPartsSelector: Current part locked in category {partIndex}, switching to first available");
                 bodyPartSelections[partIndex].bodyPartCurrentIndex = 0;
-                UpdateCurrentPart(partIndex);
+
+                // CRITICAL FIX: Don't call UpdateCurrentPart here during filtering
+                // Just update the character body part directly
+                characterBody.characterBodyParts[partIndex].bodyPart = bodyPartSelections[partIndex].bodyPartOptions[0];
+
+                // Update the text if it exists
+                if (bodyPartSelections[partIndex].bodyPartNameTextComponent != null)
+                {
+                    bodyPartSelections[partIndex].bodyPartNameTextComponent.text =
+                        bodyPartSelections[partIndex].bodyPartOptions[0].bodyPartName;
+                }
             }
         }
 
-        // Update visuals - WITH NULL CHECK
+        // Update visuals ONCE after all validations - SAFE NULL CHECK
+        SafeUpdateBodyParts();
+    }
+
+    /// <summary>
+    /// Safely update body parts with proper null checking
+    /// </summary>
+    private void SafeUpdateBodyParts()
+    {
         if (bodyPartsManager != null)
         {
-            bodyPartsManager.UpdateBodyParts();
+            try
+            {
+                bodyPartsManager.UpdateBodyParts();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"BodyPartsSelector: Error updating body parts: {e.Message}");
+            }
         }
         else
         {
@@ -224,11 +276,8 @@ public class BodyPartsSelector : MonoBehaviour
                 bodyPartSelections[partIndex].bodyPartCurrentIndex = optionIndex;
                 UpdateCurrentPart(partIndex);
 
-                // Trigger the character visual update - WITH NULL CHECK
-                if (bodyPartsManager != null)
-                {
-                    bodyPartsManager.UpdateBodyParts();
-                }
+                // Trigger the character visual update - SAFE NULL CHECK
+                SafeUpdateBodyParts();
 
                 SaveCurrentCharacterToFirebase();
             }
@@ -318,11 +367,8 @@ public class BodyPartsSelector : MonoBehaviour
         // Update Character Body Part
         characterBody.characterBodyParts[partIndex].bodyPart = bodyPartSelections[partIndex].bodyPartOptions[bodyPartSelections[partIndex].bodyPartCurrentIndex];
 
-        // Update visuals - WITH NULL CHECK
-        if (bodyPartsManager != null)
-        {
-            bodyPartsManager.UpdateBodyParts();
-        }
+        // Update visuals - SAFE NULL CHECK
+        SafeUpdateBodyParts();
     }
 
     // ===== FIREBASE INTEGRATION =====
@@ -348,7 +394,16 @@ public class BodyPartsSelector : MonoBehaviour
     public void RefreshAvailableBodyParts()
     {
         Debug.Log("BodyPartsSelector: Refreshing available body parts...");
-        FilterBodyPartsByUnlockStatus();
+
+        // Only refresh if we're fully initialized
+        if (isInitialized)
+        {
+            FilterBodyPartsByUnlockStatus();
+        }
+        else
+        {
+            Debug.LogWarning("BodyPartsSelector: Cannot refresh - not yet initialized");
+        }
     }
 }
 
