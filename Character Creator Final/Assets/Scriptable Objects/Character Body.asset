@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterBodyParts:
   - bodyPartName: Body
-    bodyPart: {fileID: 11400000, guid: a4ed3871b1dd78f4a99f85778d3204a9, type: 2}
+    bodyPart: {fileID: 11400000, guid: 48cdaf5d95f59d94a8fa889ff85dcc07, type: 2}
   - bodyPartName: Hair
-    bodyPart: {fileID: 11400000, guid: a3633abfe6a60f840b9201c04869e7a8, type: 2}
+    bodyPart: {fileID: 11400000, guid: 7a2a182ab3c50ce44a5e03b296084fb5, type: 2}
   - bodyPartName: Torso
-    bodyPart: {fileID: 11400000, guid: 9089d8364fa1a6947a0ff57959a84aff, type: 2}
+    bodyPart: {fileID: 11400000, guid: bc32bae8dd8f0ce41a514cf6fd504e3c, type: 2}
   - bodyPartName: Legs
-    bodyPart: {fileID: 11400000, guid: d30e9becbec08524eb7beb0c1bcab7bf, type: 2}
+    bodyPart: {fileID: 11400000, guid: 664153d2da20a6b4fb38d1ab9adedfb1, type: 2}

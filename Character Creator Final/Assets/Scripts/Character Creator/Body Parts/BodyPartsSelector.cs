@@ -1,6 +1,7 @@
-// Code written by tutmo (youtube.com/tutmo)
+﻿// Code written by tutmo (youtube.com/tutmo)
 // Modified to support inventory system, Firebase auto-save, and unlockable items filtering
-// FIXED: Resolved WebGL crash caused by premature BodyPartsManager calls during scene load
+// FIXED: Resolved animation ID vs array index bug that caused wrong clothing on load
+// ✨ FIXED: Added loading flag check to prevent autosave during Firebase data loading
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -54,13 +55,25 @@ public class BodyPartsSelector : MonoBehaviour
         // Filter body part options based on unlock status
         FilterBodyPartsByUnlockStatus();
 
-        // Get All Current Body Parts
+        // 🔧 CRITICAL FIX: Don't call GetCurrentBodyParts here!
+        // Firebase will apply the correct data shortly after Start()
+        // Calling GetCurrentBodyParts now would read stale data from SO_CharacterBody
+        // and overwrite the correct Firebase data
+
+        // Instead, just initialize the text displays if they exist
         for (int i = 0; i < bodyPartSelections.Length; i++)
         {
-            GetCurrentBodyParts(i);
+            if (bodyPartSelections[i].bodyPartNameTextComponent != null)
+            {
+                // Show the name from whatever is currently set (will be updated by Firebase soon)
+                bodyPartSelections[i].bodyPartNameTextComponent.text =
+                    characterBody.characterBodyParts[i].bodyPart.bodyPartName;
+            }
         }
 
         isInitialized = true;
+
+        Debug.Log("BodyPartsSelector: Initialized. Waiting for Firebase data to be applied.");
     }
 
     /// <summary>
@@ -193,7 +206,7 @@ public class BodyPartsSelector : MonoBehaviour
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"BodyPartsSelector: Error updating body parts: {e.Message}");
+                Debug.LogError($"BodyPartsSelector: Error updating body parts - {e.Message}");
             }
         }
         else
@@ -202,95 +215,103 @@ public class BodyPartsSelector : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Check if an item is unlocked
-    /// </summary>
     private bool IsItemUnlocked(string unlockableID)
     {
-        // Base items (no unlock ID) are always available
+        // Base items (empty unlockableID) are always available
         if (string.IsNullOrEmpty(unlockableID))
             return true;
 
-        // Check with FirebaseDataManager
-        if (FirebaseDataManager.Instance != null && FirebaseDataManager.Instance.IsDataLoaded())
-        {
-            UserProfileData profile = FirebaseDataManager.Instance.GetCurrentProfile();
-            if (profile != null && profile.unlockedItems != null)
-            {
-                return profile.unlockedItems.Contains(unlockableID);
-            }
-        }
+        // Check UnlockableItemsManager first (client-side cache)
+        if (UnlockableItemsManager.Instance != null && UnlockableItemsManager.Instance.IsItemUnlocked(unlockableID))
+            return true;
 
-        // Fallback to UnlockableItemsManager
-        if (UnlockableItemsManager.Instance != null)
-        {
-            return UnlockableItemsManager.Instance.IsItemUnlocked(unlockableID);
-        }
+        // Fallback to FirebaseDataManager (server-side source of truth)
+        if (FirebaseDataManager.Instance != null && FirebaseDataManager.Instance.IsItemUnlocked(unlockableID))
+            return true;
 
-        // If we can't check, assume locked
         return false;
     }
 
-    public void NextBodyPart(int partIndex)
-    {
-        if (ValidateIndexValue(partIndex))
-        {
-            if (bodyPartSelections[partIndex].bodyPartCurrentIndex < bodyPartSelections[partIndex].bodyPartOptions.Length - 1)
-            {
-                bodyPartSelections[partIndex].bodyPartCurrentIndex++;
-            }
-            else
-            {
-                bodyPartSelections[partIndex].bodyPartCurrentIndex = 0;
-            }
+    // ===== BODY PART SELECTION METHODS =====
 
-            UpdateCurrentPart(partIndex);
+    public void NextBodyPart(int bodyPartIndex)
+    {
+        if (!ValidateIndexValue(bodyPartIndex))
+            return;
+
+        bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex++;
+
+        // Wrap around
+        if (bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex >= bodyPartSelections[bodyPartIndex].bodyPartOptions.Length)
+        {
+            bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex = 0;
+        }
+
+        UpdateCurrentPart(bodyPartIndex);
+
+        // ✨ FIXED: Only autosave if NOT loading data
+        if (FirebaseDataManager.Instance != null && !FirebaseDataManager.Instance.IsLoadingData())
+        {
             SaveCurrentCharacterToFirebase();
         }
     }
 
-    public void PreviousBody(int partIndex)
+    public void PreviousBodyPart(int bodyPartIndex)
     {
-        if (ValidateIndexValue(partIndex))
-        {
-            if (bodyPartSelections[partIndex].bodyPartCurrentIndex > 0)
-            {
-                bodyPartSelections[partIndex].bodyPartCurrentIndex--;
-            }
-            else
-            {
-                bodyPartSelections[partIndex].bodyPartCurrentIndex = bodyPartSelections[partIndex].bodyPartOptions.Length - 1;
-            }
+        if (!ValidateIndexValue(bodyPartIndex))
+            return;
 
-            UpdateCurrentPart(partIndex);
+        bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex--;
+
+        // Wrap around
+        if (bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex < 0)
+        {
+            bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex = bodyPartSelections[bodyPartIndex].bodyPartOptions.Length - 1;
+        }
+
+        UpdateCurrentPart(bodyPartIndex);
+
+        // ✨ FIXED: Only autosave if NOT loading data
+        if (FirebaseDataManager.Instance != null && !FirebaseDataManager.Instance.IsLoadingData())
+        {
             SaveCurrentCharacterToFirebase();
         }
     }
 
-    public void SelectBodyPart(int partIndex, int optionIndex)
+    /// <summary>
+    /// Select a specific body part by option index
+    /// Called by OutfitManager and FirebaseDataManager when loading outfits
+    /// </summary>
+    public void SelectBodyPart(int bodyPartIndex, int optionIndex)
     {
-        if (ValidateIndexValue(partIndex))
+        if (!ValidateIndexValue(bodyPartIndex))
+            return;
+
+        if (optionIndex < 0 || optionIndex >= bodyPartSelections[bodyPartIndex].bodyPartOptions.Length)
         {
-            if (optionIndex >= 0 && optionIndex < bodyPartSelections[partIndex].bodyPartOptions.Length)
-            {
-                bodyPartSelections[partIndex].bodyPartCurrentIndex = optionIndex;
-                UpdateCurrentPart(partIndex);
+            Debug.LogError($"Invalid option index {optionIndex} for body part {bodyPartIndex}");
+            return;
+        }
 
-                // Trigger the character visual update - SAFE NULL CHECK
-                SafeUpdateBodyParts();
+        bodyPartSelections[bodyPartIndex].bodyPartCurrentIndex = optionIndex;
+        UpdateCurrentPart(bodyPartIndex);
 
-                SaveCurrentCharacterToFirebase();
-            }
-            else
-            {
-                Debug.LogError($"Option index {optionIndex} out of range for body part {partIndex}");
-            }
+        // ✨ FIXED: Only autosave if NOT loading data from Firebase
+        if (FirebaseDataManager.Instance != null && !FirebaseDataManager.Instance.IsLoadingData())
+        {
+            SaveCurrentCharacterToFirebase();
+        }
+        else
+        {
+            Debug.Log("BodyPartsSelector: Skipping autosave - currently loading character data from Firebase");
         }
     }
+
+    // ===== GETTERS =====
 
     public BodyPartSelection GetBodyPartSelection(int partIndex)
     {
-        if (ValidateIndexValue(partIndex) && partIndex < bodyPartSelections.Length)
+        if (partIndex >= 0 && partIndex < bodyPartSelections.Length)
         {
             return bodyPartSelections[partIndex];
         }
@@ -300,6 +321,32 @@ public class BodyPartsSelector : MonoBehaviour
     public BodyPartSelection[] GetAllBodyPartSelections()
     {
         return bodyPartSelections;
+    }
+
+    /// <summary>
+    /// Get ALL body part selections with UNFILTERED options (including locked items)
+    /// Used by ClubDetailPanel to show all items regardless of unlock status
+    /// Returns a copy of the original selections with unfiltered body part options
+    /// </summary>
+    public BodyPartSelection[] GetAllBodyPartSelectionsUnfiltered()
+    {
+        BodyPartSelection[] unfilteredSelections = new BodyPartSelection[bodyPartSelections.Length];
+
+        for (int i = 0; i < bodyPartSelections.Length; i++)
+        {
+            unfilteredSelections[i] = new BodyPartSelection
+            {
+                bodyPartName = bodyPartSelections[i].bodyPartName,
+                bodyPartNameTextComponent = bodyPartSelections[i].bodyPartNameTextComponent,
+                bodyPartCurrentIndex = bodyPartSelections[i].bodyPartCurrentIndex,
+                // Use ORIGINAL unfiltered options
+                bodyPartOptions = originalBodyPartOptions.ContainsKey(i)
+                    ? originalBodyPartOptions[i]
+                    : bodyPartSelections[i].bodyPartOptions
+            };
+        }
+
+        return unfilteredSelections;
     }
 
     /// <summary>
@@ -346,6 +393,12 @@ public class BodyPartsSelector : MonoBehaviour
         }
     }
 
+    // ═══════════════════════════════════════════════════════════════════
+    // 🔧 CRITICAL BUG FIX: Animation ID vs Array Index
+    // ═══════════════════════════════════════════════════════════════════
+    // BEFORE (BUG): Set bodyPartCurrentIndex = animationID (could be any number)
+    // AFTER (FIX): Find the correct array index for the body part
+    // ═══════════════════════════════════════════════════════════════════
     private void GetCurrentBodyParts(int partIndex)
     {
         // Get Current Body Part Name (only if text component exists)
@@ -353,8 +406,40 @@ public class BodyPartsSelector : MonoBehaviour
         {
             bodyPartSelections[partIndex].bodyPartNameTextComponent.text = characterBody.characterBodyParts[partIndex].bodyPart.bodyPartName;
         }
-        // Get Current Body Part Animation ID
-        bodyPartSelections[partIndex].bodyPartCurrentIndex = characterBody.characterBodyParts[partIndex].bodyPart.bodyPartAnimationID;
+
+        // 🐛 BUG WAS HERE - THIS LINE WAS WRONG:
+        // bodyPartSelections[partIndex].bodyPartCurrentIndex = characterBody.characterBodyParts[partIndex].bodyPart.bodyPartAnimationID;
+
+        // ✅ FIXED: Find the array index that contains this body part
+        SO_BodyPart currentPart = characterBody.characterBodyParts[partIndex].bodyPart;
+        int foundIndex = -1;
+
+        for (int i = 0; i < bodyPartSelections[partIndex].bodyPartOptions.Length; i++)
+        {
+            if (bodyPartSelections[partIndex].bodyPartOptions[i].bodyPartAnimationID == currentPart.bodyPartAnimationID)
+            {
+                foundIndex = i;
+                break;
+            }
+        }
+
+        if (foundIndex >= 0)
+        {
+            bodyPartSelections[partIndex].bodyPartCurrentIndex = foundIndex;
+            Debug.Log($"GetCurrentBodyParts: Part {partIndex} - Found at array index {foundIndex} (animation ID: {currentPart.bodyPartAnimationID})");
+        }
+        else
+        {
+            // If not found in filtered list, default to first option
+            Debug.LogWarning($"GetCurrentBodyParts: Part {partIndex} - Animation ID {currentPart.bodyPartAnimationID} not found in filtered options. Defaulting to index 0.");
+            bodyPartSelections[partIndex].bodyPartCurrentIndex = 0;
+
+            // Also update the character body to match the default
+            if (bodyPartSelections[partIndex].bodyPartOptions.Length > 0)
+            {
+                characterBody.characterBodyParts[partIndex].bodyPart = bodyPartSelections[partIndex].bodyPartOptions[0];
+            }
+        }
     }
 
     private void UpdateCurrentPart(int partIndex)
@@ -404,6 +489,22 @@ public class BodyPartsSelector : MonoBehaviour
         {
             Debug.LogWarning("BodyPartsSelector: Cannot refresh - not yet initialized");
         }
+    }
+
+    /// <summary>
+    /// Sync UI indices with current body parts from SO_CharacterBody
+    /// Called by FirebaseDataManager AFTER applying loaded data
+    /// </summary>
+    public void SyncUIWithCharacterBody()
+    {
+        Debug.Log("BodyPartsSelector: Syncing UI with SO_CharacterBody...");
+
+        for (int i = 0; i < bodyPartSelections.Length; i++)
+        {
+            GetCurrentBodyParts(i);
+        }
+
+        Debug.Log("BodyPartsSelector: UI sync complete");
     }
 }
 

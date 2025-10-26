@@ -12,6 +12,7 @@ public class UnlockableItemsManager : MonoBehaviour
 
     // HashSet for fast lookup of unlocked items
     private HashSet<string> unlockedItems = new HashSet<string>();
+    private bool isDataLoaded = false; // Track if Firebase data has been loaded
 
     private void Awake()
     {
@@ -20,9 +21,11 @@ public class UnlockableItemsManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            Debug.Log("UnlockableItemsManager: Instance created and ready");
         }
         else
         {
+            Debug.LogWarning("UnlockableItemsManager: Duplicate instance destroyed");
             Destroy(gameObject);
             return;
         }
@@ -33,6 +36,8 @@ public class UnlockableItemsManager : MonoBehaviour
     /// </summary>
     public void LoadUnlockedItemsFromFirebase(string[] unlockableIDs)
     {
+        Debug.Log($"UnlockableItemsManager: LoadUnlockedItemsFromFirebase CALLED with {(unlockableIDs != null ? unlockableIDs.Length : 0)} items");
+
         unlockedItems.Clear();
 
         if (unlockableIDs != null)
@@ -46,6 +51,27 @@ public class UnlockableItemsManager : MonoBehaviour
             }
             Debug.Log($"UnlockableItemsManager: Loaded {unlockedItems.Count} unlocked items from Firebase");
         }
+        else
+        {
+            Debug.Log("UnlockableItemsManager: No unlocked items to load (new user or empty list)");
+        }
+
+        isDataLoaded = true; // Mark that data has been loaded
+        Debug.Log($"UnlockableItemsManager: isDataLoaded set to TRUE. IsFirebaseDataLoaded() now returns: {IsFirebaseDataLoaded()}");
+
+        // Log all loaded items for debugging
+        if (unlockedItems.Count > 0)
+        {
+            Debug.Log($"UnlockableItemsManager: Loaded items: {string.Join(", ", unlockedItems)}");
+        }
+    }
+
+    /// <summary>
+    /// Check if Firebase data has been loaded
+    /// </summary>
+    public bool IsFirebaseDataLoaded()
+    {
+        return isDataLoaded;
     }
 
     /// <summary>
@@ -54,9 +80,20 @@ public class UnlockableItemsManager : MonoBehaviour
     public bool IsItemUnlocked(string unlockableID)
     {
         if (string.IsNullOrEmpty(unlockableID))
-            return true; // Base items (no unlockable ID) are always unlocked
+        {
+            // Base items (no unlockable ID) are always unlocked
+            return true;
+        }
 
-        return unlockedItems.Contains(unlockableID);
+        bool unlocked = unlockedItems.Contains(unlockableID);
+
+        // Debug logging for troubleshooting
+        if (!unlocked)
+        {
+            Debug.Log($"UnlockableItemsManager: Checking unlock status for '{unlockableID}' - LOCKED (not in unlocked set)");
+        }
+
+        return unlocked;
     }
 
     /// <summary>

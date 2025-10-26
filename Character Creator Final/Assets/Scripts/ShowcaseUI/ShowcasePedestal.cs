@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using System;
 
@@ -26,6 +26,7 @@ public class ShowcasePedestal : MonoBehaviour
     private int pedestalPosition; // 0=left, 1=center, 2=right
 
     public event Action<ShowcasePedestal> OnPedestalClicked;
+    public event Action<ShowcasePedestal> OnPedestalCleared;
 
     private void OnEnable()
     {
@@ -56,12 +57,15 @@ public class ShowcasePedestal : MonoBehaviour
     public void Initialize(int position)
     {
         pedestalPosition = position;
-        ShowEmptyState();
+        ClearPedestalSilent(); // Use silent clear on init
 
         // Clear description text on start
         if (outfitDescriptionText != null)
         {
             outfitDescriptionText.text = "";
+        }
+        if (outfitNameText != null)
+        {
             outfitNameText.text = "";
         }
     }
@@ -136,14 +140,49 @@ public class ShowcasePedestal : MonoBehaviour
         OnPedestalClicked?.Invoke(this);
     }
 
+    /// <summary>
+    /// Clear pedestal - called by user clicking clear button
+    /// This DOES trigger Firebase save
+    /// </summary>
     public void ClearPedestal()
     {
         assignedOutfit = null;
         assignedOutfitIndex = -1;
         ShowEmptyState();
 
-        outfitDescriptionText.text = "";
-        outfitNameText.text = "";
+        if (outfitDescriptionText != null)
+        {
+            outfitDescriptionText.text = "";
+        }
+        if (outfitNameText != null)
+        {
+            outfitNameText.text = "";
+        }
+
+        // Notify the manager that this pedestal was cleared so it can save to Firebase
+        OnPedestalCleared?.Invoke(this);
+    }
+
+    /// <summary>
+    /// ✨ NEW: Clear pedestal silently - used during refresh/validation
+    /// This does NOT trigger Firebase save (prevents infinite loop)
+    /// </summary>
+    public void ClearPedestalSilent()
+    {
+        assignedOutfit = null;
+        assignedOutfitIndex = -1;
+        ShowEmptyState();
+
+        if (outfitDescriptionText != null)
+        {
+            outfitDescriptionText.text = "";
+        }
+        if (outfitNameText != null)
+        {
+            outfitNameText.text = "";
+        }
+
+        // NO event invocation - this is a silent clear
     }
 
     private void ShowEmptyState()

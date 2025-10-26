@@ -214,7 +214,7 @@ MonoBehaviour:
   unlockDescriptionText: {fileID: 3455641078322485675}
   lockOverlay: {fileID: 2001669787655390442}
   greyoutOverlay: {fileID: 8316909675347396811}
-  lockedSpriteColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  lockedSpriteColor: {r: 0.4811321, g: 0.4811321, b: 0.4811321, a: 1}
   unlockedSpriteColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &7347562781624176488
 GameObject:

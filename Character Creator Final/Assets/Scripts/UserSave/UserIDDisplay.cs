@@ -113,7 +113,7 @@ public class UserIDDisplay : MonoBehaviour
         cachedUserId = userId;
 
         // Build the display text explicitly (not using string interpolation)
-        string displayText = "Your User ID:\n\n" + userId + "\n\nShare this ID with club admins to unlock items.";
+        string displayText = "" + userId;
 
         if (showDebugLogs)
         {
