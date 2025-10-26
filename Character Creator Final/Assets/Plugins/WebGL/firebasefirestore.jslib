@@ -325,6 +325,40 @@ mergeInto(LibraryManager.library, {
         } catch (error) {
             window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
         }
+    },
+
+    QueryDocumentsByField: function (collectionPath, fieldName, fieldValue, objectName, callback, fallback) {
+        var parsedPath = UTF8ToString(collectionPath);
+        var parsedFieldName = UTF8ToString(fieldName);
+        var parsedFieldValue = UTF8ToString(fieldValue);
+        var parsedObjectName = UTF8ToString(objectName);
+        var parsedCallback = UTF8ToString(callback);
+        var parsedFallback = UTF8ToString(fallback);
+
+        try {
+            firebase.firestore().collection(parsedPath)
+                .where(parsedFieldName, "==", parsedFieldValue)
+                .limit(1)
+                .get()
+                .then(function (querySnapshot) {
+                    if (querySnapshot.empty) {
+                        window.unityInstance.SendMessage(parsedObjectName, parsedCallback, "null");
+                    } else {
+                        var result = {
+                            found: true,
+                            documentId: querySnapshot.docs[0].id,
+                            data: querySnapshot.docs[0].data()
+                        };
+                        window.unityInstance.SendMessage(parsedObjectName, parsedCallback, JSON.stringify(result));
+                    }
+                })
+                .catch(function(error) {
+                    window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+                });
+
+        } catch (error) {
+            window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+        }
     }
 
 });

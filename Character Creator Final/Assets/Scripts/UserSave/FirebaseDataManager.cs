@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using FirebaseWebGL.Scripts.FirebaseBridge;
 using System.Collections.Generic;
 
@@ -9,10 +9,13 @@ public class FirebaseDataManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private bool showDebugLogs = true;
     [SerializeField] private float autoSaveDelay = 2f; // Delay before auto-saving
+    [SerializeField] private float sceneLoadDelay = 0.5f; // Delay before applying data after scene load
 
     private string currentUserId = "";
+    private string currentUserEmail = "";
     private UserProfileData currentUserProfile;
     private bool isDataLoaded = false;
+    private bool isLoadingData = false; // ✨ NEW: Flag to prevent autosave during loading
     private float autoSaveTimer = 0f;
     private bool needsSave = false;
 
@@ -34,7 +37,7 @@ public class FirebaseDataManager : MonoBehaviour
     private void Update()
     {
         // Auto-save timer
-        if (needsSave)
+        if (needsSave && !isLoadingData) // ✨ Don't autosave while loading
         {
             autoSaveTimer += Time.deltaTime;
             if (autoSaveTimer >= autoSaveDelay)
@@ -49,17 +52,20 @@ public class FirebaseDataManager : MonoBehaviour
     /// <summary>
     /// Initialize user data after login - Called by FirebaseAuthManager
     /// </summary>
-    public void InitializeUserData(string userId)
+    public void InitializeUserData(string userId, string userEmail = "")
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         currentUserId = userId;
-        if (showDebugLogs) Debug.Log($"Initializing data for user: {userId}");
+        currentUserEmail = userEmail;
+        if (showDebugLogs) Debug.Log($"Initializing data for user: {userId} ({userEmail})");
         LoadUserData();
 #else
         if (showDebugLogs) Debug.LogWarning("Firebase only works in WebGL builds");
         // Create default profile for editor testing
         currentUserId = "editor_test_user";
+        currentUserEmail = "test@example.com";
         currentUserProfile = new UserProfileData();
+        currentUserProfile.userEmail = currentUserEmail;
         isDataLoaded = true;
 #endif
     }
@@ -106,8 +112,16 @@ public class FirebaseDataManager : MonoBehaviour
             return;
         }
 
-        // Update timestamp
+        // ✨ NEW: Don't save while we're loading data
+        if (isLoadingData)
+        {
+            if (showDebugLogs) Debug.Log("Currently loading data, skipping save to prevent overwrite");
+            return;
+        }
+
+        // Update timestamp and email
         currentUserProfile.lastSavedTimestamp = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        currentUserProfile.userEmail = currentUserEmail;
 
         // Convert to JSON
         string jsonData = JsonUtility.ToJson(currentUserProfile);
@@ -132,6 +146,13 @@ public class FirebaseDataManager : MonoBehaviour
     /// </summary>
     public void MarkDataDirty()
     {
+        // ✨ NEW: Don't mark dirty while loading
+        if (isLoadingData)
+        {
+            if (showDebugLogs) Debug.Log("Currently loading data, ignoring MarkDataDirty call");
+            return;
+        }
+
         needsSave = true;
         autoSaveTimer = 0f;
     }
@@ -141,6 +162,13 @@ public class FirebaseDataManager : MonoBehaviour
     /// </summary>
     public void ForceSave()
     {
+        // ✨ NEW: Don't save while loading
+        if (isLoadingData)
+        {
+            if (showDebugLogs) Debug.Log("Currently loading data, ignoring ForceSave call");
+            return;
+        }
+
         SaveUserData();
         needsSave = false;
         autoSaveTimer = 0f;
@@ -152,6 +180,9 @@ public class FirebaseDataManager : MonoBehaviour
     {
         if (showDebugLogs) Debug.Log($"Load success: {jsonData}");
 
+        // ✨ SET LOADING FLAG
+        isLoadingData = true;
+
         try
         {
             // Check if document exists
@@ -160,25 +191,54 @@ public class FirebaseDataManager : MonoBehaviour
                 // New user - create default profile
                 if (showDebugLogs) Debug.Log("No existing data found. Creating new profile.");
                 currentUserProfile = new UserProfileData();
+                currentUserProfile.userEmail = currentUserEmail;
                 isDataLoaded = true;
+
+                SyncUnlockedItemsToManager();
+
+                // ✨ CLEAR LOADING FLAG before saving
+                isLoadingData = false;
                 SaveUserData(); // Create initial save
             }
             else
             {
                 // Existing user - load their data
                 currentUserProfile = JsonUtility.FromJson<UserProfileData>(jsonData);
+
+                // Initialize unlocked items list if null (for backwards compatibility)
+                if (currentUserProfile.unlockedItems == null)
+                {
+                    currentUserProfile.unlockedItems = new List<string>();
+                }
+
+                // Update email if it changed
+                if (currentUserProfile.userEmail != currentUserEmail)
+                {
+                    currentUserProfile.userEmail = currentUserEmail;
+                    // Don't mark dirty here - we'll save after loading is complete
+                }
+
                 isDataLoaded = true;
                 if (showDebugLogs) Debug.Log("User profile loaded successfully");
 
-                // Apply loaded data to game
-                ApplyLoadedData();
+                // Sync unlocked items to UnlockableItemsManager
+                SyncUnlockedItemsToManager();
+
+                // Apply data with delay to ensure scene is ready
+                Invoke(nameof(ApplyLoadedDataDelayed), sceneLoadDelay);
             }
         }
         catch (System.Exception e)
         {
             Debug.LogError($"Error parsing user data: {e.Message}");
             currentUserProfile = new UserProfileData();
+            currentUserProfile.userEmail = currentUserEmail;
             isDataLoaded = true;
+
+            SyncUnlockedItemsToManager();
+
+            // ✨ CLEAR LOADING FLAG on error
+            isLoadingData = false;
         }
     }
 
@@ -188,7 +248,13 @@ public class FirebaseDataManager : MonoBehaviour
 
         // Create default profile on load failure
         currentUserProfile = new UserProfileData();
+        currentUserProfile.userEmail = currentUserEmail;
         isDataLoaded = true;
+
+        SyncUnlockedItemsToManager();
+
+        // ✨ CLEAR LOADING FLAG on failure
+        isLoadingData = false;
     }
 
     private void OnSaveSuccess(string result)
@@ -203,52 +269,77 @@ public class FirebaseDataManager : MonoBehaviour
 
     // ===== DATA APPLICATION =====
 
-    private void ApplyLoadedData()
+    /// <summary>
+    /// Delayed version to ensure scene is ready
+    /// </summary>
+    private void ApplyLoadedDataDelayed()
     {
-        Debug.Log("ApplyLoadedData called - attempting to apply user profile data");
+        if (showDebugLogs) Debug.Log("Applying loaded data to character (delayed)...");
+        ApplyLoadedDataToCharacter(currentUserProfile);
+    }
 
-        // Apply current character appearance
-        BodyPartsSelector selector = FindObjectOfType<BodyPartsSelector>();
-        if (selector != null)
+    /// <summary>
+    /// Apply loaded data to character and outfits
+    /// </summary>
+    private void ApplyLoadedDataToCharacter(UserProfileData data)
+    {
+        if (data == null)
         {
-            Debug.Log("Found BodyPartsSelector, applying body parts...");
-            Debug.Log($"Applying: Body={currentUserProfile.currentBodyPartId}, Hair={currentUserProfile.currentHairPartId}, Torso={currentUserProfile.currentTorsoPartId}, Legs={currentUserProfile.currentLegsPartId}");
+            Debug.LogError("Cannot apply data: UserProfileData is null");
+            // ✨ CLEAR LOADING FLAG
+            isLoadingData = false;
+            return;
+        }
 
-            // Find and apply body parts by their animation IDs
-            ApplyBodyPartById(0, currentUserProfile.currentBodyPartId, selector);
-            ApplyBodyPartById(1, currentUserProfile.currentHairPartId, selector);
-            ApplyBodyPartById(2, currentUserProfile.currentTorsoPartId, selector);
-            ApplyBodyPartById(3, currentUserProfile.currentLegsPartId, selector);
+        // ✨ ENSURE LOADING FLAG IS SET
+        isLoadingData = true;
 
-            // Update visual
-            BodyPartsManager manager = FindObjectOfType<BodyPartsManager>();
-            if (manager != null)
+        try
+        {
+            if (showDebugLogs) Debug.Log("Applying character appearance...");
+
+            // Find the BodyPartsSelector in the scene
+            BodyPartsSelector bodyPartsSelector = FindObjectOfType<BodyPartsSelector>();
+
+            if (bodyPartsSelector == null)
             {
-                Debug.Log("Updating BodyPartsManager visuals");
-                manager.UpdateBodyParts();
+                Debug.LogWarning("BodyPartsSelector not found in scene! Character appearance not applied.");
             }
             else
             {
-                Debug.LogWarning("BodyPartsManager not found in scene!");
+                // Apply each body part by its animation ID
+                ApplyBodyPartById(0, data.currentBodyPartId, bodyPartsSelector);  // Body
+                ApplyBodyPartById(1, data.currentHairPartId, bodyPartsSelector);   // Hair
+                ApplyBodyPartById(2, data.currentTorsoPartId, bodyPartsSelector);  // Torso
+                ApplyBodyPartById(3, data.currentLegsPartId, bodyPartsSelector);   // Legs
+
+                if (showDebugLogs) Debug.Log("Character appearance applied successfully");
             }
-        }
-        else
-        {
-            Debug.LogWarning("BodyPartsSelector not found in scene! Data will be applied when character scene loads.");
-        }
 
-        // Apply saved outfits to OutfitManager
-        if (OutfitManager.Instance != null)
-        {
-            Debug.Log("Loading outfits to OutfitManager...");
-            OutfitManager.Instance.LoadFromProfileData(currentUserProfile.savedOutfits);
-        }
-        else
-        {
-            Debug.LogWarning("OutfitManager not found in scene!");
-        }
+            // Load saved outfits
+            if (OutfitManager.Instance != null)
+            {
+                if (showDebugLogs) Debug.Log("Loading saved outfits...");
+                OutfitManager.Instance.LoadFromProfileData(data.savedOutfits);
+            }
+            else
+            {
+                Debug.LogWarning("OutfitManager not found in scene!");
+            }
 
-        // Apply showcase pedestals (AFTER outfits are loaded)
+            // Load showcase pedestals
+            LoadShowcasePedestals();
+        }
+        finally
+        {
+            // ✨ ALWAYS CLEAR LOADING FLAG when done
+            isLoadingData = false;
+            if (showDebugLogs) Debug.Log("✅ Loading complete - autosave re-enabled");
+        }
+    }
+
+    private void LoadShowcasePedestals()
+    {
         // Use FindObjectOfType with includeInactive=true to find disabled GameObjects
         ShowcaseManager showcaseManager = FindObjectOfType<ShowcaseManager>(true);
         if (showcaseManager != null)
@@ -289,7 +380,116 @@ public class FirebaseDataManager : MonoBehaviour
             }
         }
 
-        Debug.LogWarning($"Could not find body part with animation ID {animationId} at part index {partIndex}");
+        Debug.LogWarning($"Could not find body part with animation ID {animationId} at part index {partIndex}. Using first available option.");
+
+        // FALLBACK: If we can't find the saved part (maybe it's locked now?), use first available
+        if (selection.bodyPartOptions.Length > 0)
+        {
+            selector.SelectBodyPart(partIndex, 0);
+        }
+    }
+
+    // ===== UNLOCKED ITEMS MANAGEMENT =====
+
+    private void SyncUnlockedItemsToManager()
+    {
+        if (UnlockableItemsManager.Instance != null)
+        {
+            string[] itemsToSync = currentUserProfile.unlockedItems != null
+                ? currentUserProfile.unlockedItems.ToArray()
+                : new string[0];
+
+            UnlockableItemsManager.Instance.LoadUnlockedItemsFromFirebase(itemsToSync);
+
+            int count = currentUserProfile.unlockedItems != null ? currentUserProfile.unlockedItems.Count : 0;
+            Debug.Log($"FirebaseDataManager: Synced {count} unlocked items to UnlockableItemsManager");
+        }
+        else
+        {
+            Debug.LogWarning("FirebaseDataManager: UnlockableItemsManager.Instance is null, retrying in 0.5 seconds...");
+            Invoke(nameof(RetrySyncUnlockedItems), 0.5f);
+        }
+    }
+
+    private void RetrySyncUnlockedItems()
+    {
+        if (UnlockableItemsManager.Instance != null)
+        {
+            string[] itemsToSync = currentUserProfile.unlockedItems != null
+                ? currentUserProfile.unlockedItems.ToArray()
+                : new string[0];
+
+            UnlockableItemsManager.Instance.LoadUnlockedItemsFromFirebase(itemsToSync);
+
+            int count = currentUserProfile.unlockedItems != null ? currentUserProfile.unlockedItems.Count : 0;
+            Debug.Log($"FirebaseDataManager: Synced {count} unlocked items to UnlockableItemsManager (retry succeeded)");
+        }
+        else
+        {
+            Debug.LogError("FirebaseDataManager: UnlockableItemsManager.Instance still null after retry!");
+        }
+    }
+
+    public void UnlockItem(string unlockableID)
+    {
+        if (!isDataLoaded)
+        {
+            Debug.LogWarning("Cannot unlock item: Data not loaded yet");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(unlockableID))
+        {
+            Debug.LogWarning("Cannot unlock item: Unlockable ID is empty");
+            return;
+        }
+
+        if (currentUserProfile.unlockedItems == null)
+        {
+            currentUserProfile.unlockedItems = new List<string>();
+        }
+
+        if (!currentUserProfile.unlockedItems.Contains(unlockableID))
+        {
+            currentUserProfile.unlockedItems.Add(unlockableID);
+            Debug.Log($"Unlocked item: {unlockableID}");
+
+            if (UnlockableItemsManager.Instance != null)
+            {
+                UnlockableItemsManager.Instance.UnlockItem(unlockableID);
+            }
+
+            BodyPartsSelector selector = FindObjectOfType<BodyPartsSelector>();
+            if (selector != null)
+            {
+                selector.RefreshAvailableBodyParts();
+            }
+
+            ForceSave();
+        }
+        else
+        {
+            Debug.Log($"Item {unlockableID} already unlocked");
+        }
+    }
+
+    public bool IsItemUnlocked(string unlockableID)
+    {
+        if (string.IsNullOrEmpty(unlockableID))
+            return true;
+
+        if (!isDataLoaded || currentUserProfile == null || currentUserProfile.unlockedItems == null)
+            return false;
+
+        return currentUserProfile.unlockedItems.Contains(unlockableID);
+    }
+
+    public string[] GetUnlockedItems()
+    {
+        if (!isDataLoaded || currentUserProfile == null || currentUserProfile.unlockedItems == null)
+            return new string[0];
+
+        return currentUserProfile.unlockedItems.ToArray();
     }
 
     // ===== PUBLIC UPDATE METHODS =====
@@ -332,6 +532,12 @@ public class FirebaseDataManager : MonoBehaviour
         return isDataLoaded;
     }
 
+    // ✨ NEW: Public getter to check if currently loading
+    public bool IsLoadingData()
+    {
+        return isLoadingData;
+    }
+
     public UserProfileData GetCurrentProfile()
     {
         return currentUserProfile;
@@ -342,15 +548,17 @@ public class FirebaseDataManager : MonoBehaviour
         return currentUserId;
     }
 
-    /// <summary>
-    /// Manually trigger applying loaded data (useful if scene loads before data)
-    /// </summary>
+    public string GetCurrentUserEmail()
+    {
+        return currentUserEmail;
+    }
+
     public void ReapplyLoadedData()
     {
         if (isDataLoaded && currentUserProfile != null)
         {
             Debug.Log("Manually reapplying loaded data...");
-            ApplyLoadedData();
+            Invoke(nameof(ApplyLoadedDataDelayed), sceneLoadDelay);
         }
         else
         {

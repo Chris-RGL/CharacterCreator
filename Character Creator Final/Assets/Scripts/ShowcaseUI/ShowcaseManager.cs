@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 public class ShowcaseManager : MonoBehaviour
@@ -47,6 +47,26 @@ public class ShowcaseManager : MonoBehaviour
         if (leftPedestal != null) leftPedestal.OnPedestalClicked += HandlePedestalClicked;
         if (centerPedestal != null) centerPedestal.OnPedestalClicked += HandlePedestalClicked;
         if (rightPedestal != null) rightPedestal.OnPedestalClicked += HandlePedestalClicked;
+
+        // Subscribe to pedestal clear events (user clicking clear button)
+        if (leftPedestal != null) leftPedestal.OnPedestalCleared += HandlePedestalCleared;
+        if (centerPedestal != null) centerPedestal.OnPedestalCleared += HandlePedestalCleared;
+        if (rightPedestal != null) rightPedestal.OnPedestalCleared += HandlePedestalCleared;
+    }
+
+    private void Start()
+    {
+        // Subscribe to OutfitManager's OnOutfitsLoaded event
+        // This will refresh pedestals when outfits are added/deleted
+        if (OutfitManager.Instance != null)
+        {
+            OutfitManager.Instance.OnOutfitsLoaded += HandleOutfitsChanged;
+            Debug.Log("ShowcaseManager: Subscribed to OutfitManager.OnOutfitsLoaded");
+        }
+        else
+        {
+            Debug.LogWarning("ShowcaseManager: OutfitManager.Instance is null in Start()");
+        }
     }
 
     private void SetupButtons()
@@ -57,7 +77,6 @@ public class ShowcaseManager : MonoBehaviour
         }
     }
 
-    // CRITICAL FIX: Just like OutfitInventoryUI, refresh when panel opens!
     private void OnEnable()
     {
         // If we have pending data, apply it now that the panel is active
@@ -75,7 +94,7 @@ public class ShowcaseManager : MonoBehaviour
             showcasePanel.SetActive(true);
         }
 
-        // CRITICAL FIX: Refresh pedestals when opening, just like OutfitInventoryUI does
+        // Refresh pedestals when opening
         if (hasPendingData)
         {
             Debug.Log("ShowcaseManager: OpenShowcase called, refreshing pedestals");
@@ -127,28 +146,127 @@ public class ShowcaseManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Handler for when user clicks the clear button on a pedestal
+    /// </summary>
+    private void HandlePedestalCleared(ShowcasePedestal pedestal)
+    {
+        Debug.Log($"Pedestal {pedestal.GetPedestalPosition()} cleared, saving to Firebase");
+        SavePedestalsToFirebase();
+    }
+
     public void HandleOutfitSelectedForShowcase(int outfitIndex)
     {
         if (!isShowcaseMode) return;
 
         if (currentEditingPedestal != null && OutfitManager.Instance != null)
         {
-            OutfitData outfit = OutfitManager.Instance.GetAllOutfits()[outfitIndex];
-            currentEditingPedestal.AssignOutfit(outfit, outfitIndex);
+            var allOutfits = OutfitManager.Instance.GetAllOutfits();
 
-            Debug.Log($"Assigned {outfit.outfitName} to pedestal {currentEditingPedestal.GetPedestalPosition()}");
+            // Validate the outfit index
+            if (outfitIndex >= 0 && outfitIndex < allOutfits.Count)
+            {
+                OutfitData outfit = allOutfits[outfitIndex];
+                currentEditingPedestal.AssignOutfit(outfit, outfitIndex);
+
+                Debug.Log($"Assigned {outfit.outfitName} to pedestal {currentEditingPedestal.GetPedestalPosition()}");
+
+                // Save to Firebase
+                SavePedestalsToFirebase();
+            }
+            else
+            {
+                Debug.LogError($"Invalid outfit index {outfitIndex}, total outfits: {allOutfits.Count}");
+            }
 
             if (outfitInventoryUI != null)
             {
                 outfitInventoryUI.CloseInventory();
             }
-
-            // Save to Firebase
-            SavePedestalsToFirebase();
         }
 
         currentEditingPedestal = null;
         isShowcaseMode = false;
+    }
+
+    /// <summary>
+    /// Called when outfits are added/deleted
+    /// </summary>
+    private void HandleOutfitsChanged()
+    {
+        Debug.Log("ShowcaseManager: Outfits changed, validating pedestal assignments");
+
+        if (!hasPendingData) return;
+
+        // Validate and refresh pedestals to handle deleted outfits
+        ValidateAndRefreshPedestals();
+    }
+
+    /// <summary>
+    /// Validate pedestal indices after outfit changes
+    /// ✨ FIX: Use ClearPedestalSilent() to avoid triggering save during validation
+    /// </summary>
+    private void ValidateAndRefreshPedestals()
+    {
+        if (OutfitManager.Instance == null) return;
+
+        var allOutfits = OutfitManager.Instance.GetAllOutfits();
+        int outfitCount = allOutfits.Count;
+        bool needsSave = false;
+
+        Debug.Log($"Validating pedestals with {outfitCount} outfits available");
+
+        // Validate left pedestal
+        if (pendingLeftData.hasOutfit)
+        {
+            if (pendingLeftData.assignedOutfitIndex >= outfitCount || pendingLeftData.assignedOutfitIndex < 0)
+            {
+                Debug.LogWarning($"Left pedestal index {pendingLeftData.assignedOutfitIndex} is invalid, clearing");
+                pendingLeftData.hasOutfit = false;
+                pendingLeftData.assignedOutfitIndex = -1;
+                leftPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
+                needsSave = true;
+            }
+        }
+
+        // Validate center pedestal
+        if (pendingCenterData.hasOutfit)
+        {
+            if (pendingCenterData.assignedOutfitIndex >= outfitCount || pendingCenterData.assignedOutfitIndex < 0)
+            {
+                Debug.LogWarning($"Center pedestal index {pendingCenterData.assignedOutfitIndex} is invalid, clearing");
+                pendingCenterData.hasOutfit = false;
+                pendingCenterData.assignedOutfitIndex = -1;
+                centerPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
+                needsSave = true;
+            }
+        }
+
+        // Validate right pedestal
+        if (pendingRightData.hasOutfit)
+        {
+            if (pendingRightData.assignedOutfitIndex >= outfitCount || pendingRightData.assignedOutfitIndex < 0)
+            {
+                Debug.LogWarning($"Right pedestal index {pendingRightData.assignedOutfitIndex} is invalid, clearing");
+                pendingRightData.hasOutfit = false;
+                pendingRightData.assignedOutfitIndex = -1;
+                rightPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
+                needsSave = true;
+            }
+        }
+
+        // If any pedestals were cleared due to invalid indices, save to Firebase
+        if (needsSave)
+        {
+            Debug.Log("ValidateAndRefreshPedestals: Saving cleared pedestals to Firebase");
+            SavePedestalsToFirebase();
+        }
+
+        // Refresh the displays if the panel is active
+        if (showcasePanel != null && showcasePanel.activeSelf)
+        {
+            RefreshPedestalDisplays();
+        }
     }
 
     public bool IsShowcaseMode()
@@ -180,7 +298,16 @@ public class ShowcaseManager : MonoBehaviour
                 rightPedestal.HasOutfit()
             );
 
+            // Update pending data to match current state
+            pendingLeftData = leftData;
+            pendingCenterData = centerData;
+            pendingRightData = rightData;
+
             FirebaseDataManager.Instance.UpdateShowcasePedestals(leftData, centerData, rightData);
+
+            Debug.Log($"Saved pedestals: Left={leftData.assignedOutfitIndex}/{leftData.hasOutfit}, " +
+                     $"Center={centerData.assignedOutfitIndex}/{centerData.hasOutfit}, " +
+                     $"Right={rightData.assignedOutfitIndex}/{rightData.hasOutfit}");
         }
     }
 
@@ -189,13 +316,28 @@ public class ShowcaseManager : MonoBehaviour
     /// </summary>
     public void LoadPedestalData(ShowcasePedestalData leftData, ShowcasePedestalData centerData, ShowcasePedestalData rightData)
     {
-        Debug.Log("ShowcaseManager: LoadPedestalData called - storing pending data");
+        Debug.Log($"ShowcaseManager: LoadPedestalData called - Left={leftData.assignedOutfitIndex}/{leftData.hasOutfit}, " +
+                 $"Center={centerData.assignedOutfitIndex}/{centerData.hasOutfit}, " +
+                 $"Right={rightData.assignedOutfitIndex}/{rightData.hasOutfit}");
 
-        // Store the data to apply when panel opens (like OutfitInventoryUI does)
+        // Store the data to apply when panel opens
         pendingLeftData = leftData;
         pendingCenterData = centerData;
         pendingRightData = rightData;
         hasPendingData = true;
+
+        // ✨ FIX: Only validate if outfits are already loaded
+        // Don't validate immediately after loading from Firebase
+        // Let RefreshPedestalDisplays handle it when the panel opens
+        if (OutfitManager.Instance != null && OutfitManager.Instance.GetOutfitCount() > 0)
+        {
+            Debug.Log("ShowcaseManager: Outfits already loaded, validating now");
+            ValidateAndRefreshPedestals();
+        }
+        else
+        {
+            Debug.Log("ShowcaseManager: Outfits not loaded yet, will validate when they are");
+        }
 
         // If the panel is already active, refresh now
         if (showcasePanel != null && showcasePanel.activeSelf)
@@ -210,7 +352,8 @@ public class ShowcaseManager : MonoBehaviour
     }
 
     /// <summary>
-    /// CRITICAL FIX: Refresh pedestal displays (called when panel opens, just like OutfitInventoryUI)
+    /// Refresh pedestal displays (called when panel opens)
+    /// ✨ FIX: Use ClearPedestalSilent() instead of ClearPedestal()
     /// </summary>
     private void RefreshPedestalDisplays()
     {
@@ -230,7 +373,10 @@ public class ShowcaseManager : MonoBehaviour
 
         if (allOutfits.Count == 0)
         {
-            Debug.Log("ShowcaseManager: No outfits available to display");
+            Debug.Log("ShowcaseManager: No outfits available to display, clearing all pedestals silently");
+            leftPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
+            centerPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
+            rightPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
             return;
         }
 
@@ -239,22 +385,34 @@ public class ShowcaseManager : MonoBehaviour
         // Apply left pedestal
         if (pendingLeftData.hasOutfit && pendingLeftData.assignedOutfitIndex >= 0 && pendingLeftData.assignedOutfitIndex < allOutfits.Count)
         {
-            Debug.Log($"Refreshing left pedestal with outfit '{allOutfits[pendingLeftData.assignedOutfitIndex].outfitName}'");
+            Debug.Log($"Refreshing left pedestal with outfit '{allOutfits[pendingLeftData.assignedOutfitIndex].outfitName}' (index {pendingLeftData.assignedOutfitIndex})");
             leftPedestal.AssignOutfit(allOutfits[pendingLeftData.assignedOutfitIndex], pendingLeftData.assignedOutfitIndex);
+        }
+        else
+        {
+            leftPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
         }
 
         // Apply center pedestal
         if (pendingCenterData.hasOutfit && pendingCenterData.assignedOutfitIndex >= 0 && pendingCenterData.assignedOutfitIndex < allOutfits.Count)
         {
-            Debug.Log($"Refreshing center pedestal with outfit '{allOutfits[pendingCenterData.assignedOutfitIndex].outfitName}'");
+            Debug.Log($"Refreshing center pedestal with outfit '{allOutfits[pendingCenterData.assignedOutfitIndex].outfitName}' (index {pendingCenterData.assignedOutfitIndex})");
             centerPedestal.AssignOutfit(allOutfits[pendingCenterData.assignedOutfitIndex], pendingCenterData.assignedOutfitIndex);
+        }
+        else
+        {
+            centerPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
         }
 
         // Apply right pedestal
         if (pendingRightData.hasOutfit && pendingRightData.assignedOutfitIndex >= 0 && pendingRightData.assignedOutfitIndex < allOutfits.Count)
         {
-            Debug.Log($"Refreshing right pedestal with outfit '{allOutfits[pendingRightData.assignedOutfitIndex].outfitName}'");
+            Debug.Log($"Refreshing right pedestal with outfit '{allOutfits[pendingRightData.assignedOutfitIndex].outfitName}' (index {pendingRightData.assignedOutfitIndex})");
             rightPedestal.AssignOutfit(allOutfits[pendingRightData.assignedOutfitIndex], pendingRightData.assignedOutfitIndex);
+        }
+        else
+        {
+            rightPedestal.ClearPedestalSilent(); // ✨ SILENT CLEAR
         }
 
         Debug.Log("ShowcaseManager: Finished refreshing pedestal displays");
@@ -262,9 +420,28 @@ public class ShowcaseManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (leftPedestal != null) leftPedestal.OnPedestalClicked -= HandlePedestalClicked;
-        if (centerPedestal != null) centerPedestal.OnPedestalClicked -= HandlePedestalClicked;
-        if (rightPedestal != null) rightPedestal.OnPedestalClicked -= HandlePedestalClicked;
+        // Unsubscribe from pedestal events
+        if (leftPedestal != null)
+        {
+            leftPedestal.OnPedestalClicked -= HandlePedestalClicked;
+            leftPedestal.OnPedestalCleared -= HandlePedestalCleared;
+        }
+        if (centerPedestal != null)
+        {
+            centerPedestal.OnPedestalClicked -= HandlePedestalClicked;
+            centerPedestal.OnPedestalCleared -= HandlePedestalCleared;
+        }
+        if (rightPedestal != null)
+        {
+            rightPedestal.OnPedestalClicked -= HandlePedestalClicked;
+            rightPedestal.OnPedestalCleared -= HandlePedestalCleared;
+        }
+
+        // Unsubscribe from OutfitManager event
+        if (OutfitManager.Instance != null)
+        {
+            OutfitManager.Instance.OnOutfitsLoaded -= HandleOutfitsChanged;
+        }
 
         if (closeButton != null)
         {
