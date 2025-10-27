@@ -12,6 +12,7 @@ public class ShowcaseManager : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private GameObject showcasePanel;
+    [SerializeField] private OutfitInventoryUI outfitInventoryUI;
 
     private bool isShowcaseMode = false;
     private ShowcasePedestal selectedPedestal;
@@ -122,15 +123,15 @@ public class ShowcaseManager : MonoBehaviour
         selectedPedestal = pedestal;
         EnterShowcaseMode();
 
-        OutfitInventoryUI inventoryUI = FindObjectOfType<OutfitInventoryUI>();
-
-        if (inventoryUI != null)
+        // Directly use the serialized field 'outfitInventoryUI'
+        if (outfitInventoryUI != null)
         {
-            inventoryUI.OpenInventory();
+            outfitInventoryUI.OpenInventory();
         }
         else
         {
-            Debug.LogError("Could not find OutfitInventoryUI!");
+            // Use Debug.LogError to remind you that the reference hasn't been set
+            Debug.LogError("OutfitInventoryUI reference is NOT set in the Inspector!");
         }
     }
 
@@ -167,11 +168,9 @@ public class ShowcaseManager : MonoBehaviour
 
         SavePedestalsToFirebase();
 
-        OutfitInventoryUI inventoryUI = FindObjectOfType<OutfitInventoryUI>();
-
-        if (inventoryUI != null)
+        if (outfitInventoryUI != null)
         {
-            inventoryUI.CloseInventory();
+            outfitInventoryUI.CloseInventory();
         }
 
         ExitShowcaseMode();
