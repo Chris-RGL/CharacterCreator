@@ -3,13 +3,49 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Unity WebGL Player | Character Customization Tutorial</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+        /* Fullscreen styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        #unity-container {
+            width: 100vw !important;
+            height: 100vh !important;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        #unity-canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        #unity-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+    </style>
 </head>
 <body>
     <div id="unity-container" class="unity-desktop">
-        <canvas id="unity-canvas" width=800 height=600></canvas>
+        <canvas id="unity-canvas" width=1920 height=1080></canvas>
         <div id="unity-loading-bar">
             <div id="unity-logo"></div>
             <div id="unity-progress-bar-empty">
@@ -58,6 +94,27 @@
         var fullscreenButton = document.querySelector("#unity-fullscreen-button");
         var warningBanner = document.querySelector("#unity-warning");
 
+        // Function to resize canvas to match screen
+        function resizeCanvas() {
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            console.log(`Screen size detected: ${screenWidth}x${screenHeight}`);
+
+            // Update container
+            container.style.width = screenWidth + 'px';
+            container.style.height = screenHeight + 'px';
+
+            // Update canvas
+            canvas.style.width = screenWidth + 'px';
+            canvas.style.height = screenHeight + 'px';
+
+            // Notify Unity instance if it exists
+            if (window.unityInstance) {
+                console.log('Unity instance notified of resize');
+            }
+        }
+
         function unityShowBanner(msg, type) {
             function updateBannerVisibility() {
                 warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
@@ -97,8 +154,8 @@
             container.className = "unity-mobile";
             canvas.className = "unity-mobile";
         } else {
-            canvas.style.width = 800 + "px";
-            canvas.style.height = 600 + "px";
+            // Desktop - will be resized by resizeCanvas()
+            container.className = "unity-desktop";
         }
 
         loadingBar.style.display = "block";
@@ -111,6 +168,10 @@
             }).then((unityInstance) => {
                 window.unityInstance = unityInstance;
                 loadingBar.style.display = "none";
+
+                // Resize canvas to fullscreen after Unity loads
+                resizeCanvas();
+
                 fullscreenButton.onclick = () => {
                     unityInstance.SetFullscreen(1);
                 };
@@ -119,6 +180,13 @@
             });
         };
         document.body.appendChild(script);
+
+        // Add event listeners for dynamic resizing
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resizeCanvas, 100);
+        });
     </script>
 </body>
 </html>
