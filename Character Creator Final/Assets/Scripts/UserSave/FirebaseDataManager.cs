@@ -205,10 +205,32 @@ public class FirebaseDataManager : MonoBehaviour
                 // Existing user - load their data
                 currentUserProfile = JsonUtility.FromJson<UserProfileData>(jsonData);
 
+                // ✨ FIX: JsonUtility doesn't always initialize lists properly
+                // Ensure all lists are initialized (fixes the "Loaded 0 outfits" bug)
+                if (currentUserProfile.savedOutfits == null)
+                {
+                    Debug.LogWarning("savedOutfits was null after deserialization, initializing empty list");
+                    currentUserProfile.savedOutfits = new List<SavedOutfitData>();
+                }
+
                 // Initialize unlocked items list if null (for backwards compatibility)
                 if (currentUserProfile.unlockedItems == null)
                 {
                     currentUserProfile.unlockedItems = new List<string>();
+                }
+
+                // ✨ FIX: Ensure pedestals are initialized
+                if (currentUserProfile.leftPedestal == null)
+                {
+                    currentUserProfile.leftPedestal = new ShowcasePedestalData();
+                }
+                if (currentUserProfile.centerPedestal == null)
+                {
+                    currentUserProfile.centerPedestal = new ShowcasePedestalData();
+                }
+                if (currentUserProfile.rightPedestal == null)
+                {
+                    currentUserProfile.rightPedestal = new ShowcasePedestalData();
                 }
 
                 // Update email if it changed
@@ -219,7 +241,7 @@ public class FirebaseDataManager : MonoBehaviour
                 }
 
                 isDataLoaded = true;
-                if (showDebugLogs) Debug.Log("User profile loaded successfully");
+                if (showDebugLogs) Debug.Log($"User profile loaded successfully - {currentUserProfile.savedOutfits.Count} outfits, {currentUserProfile.unlockedItems.Count} unlocked items");
 
                 // Sync unlocked items to UnlockableItemsManager
                 SyncUnlockedItemsToManager();

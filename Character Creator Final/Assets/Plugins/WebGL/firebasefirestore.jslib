@@ -171,10 +171,10 @@ mergeInto(LibraryManager.library, {
         try {
 
             var value = {};
-            value[parsedField] = firebase.firestore.FieldValue.arrayUnion(JSON.parse(parsedValue));
+            value[parsedField] = firebase.firestore.FieldValue.arrayUnion(parsedValue);
 
             firebase.firestore().collection(parsedPath).doc(parsedId).update(value).then(function() {
-                window.unityInstance.SendMessage(parsedObjectName, parsedCallback, "Success: element " + parsedValue + " was added in " + parsedField);
+                window.unityInstance.SendMessage(parsedObjectName, parsedCallback, "Success: element " + parsedValue + " was added to " + parsedField);
             })
                 .catch(function(error) {
                     window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
@@ -197,7 +197,7 @@ mergeInto(LibraryManager.library, {
         try {
 
             var value = {};
-            value[parsedField] = firebase.firestore.FieldValue.arrayRemove(JSON.parse(parsedValue));
+            value[parsedField] = firebase.firestore.FieldValue.arrayRemove(parsedValue);
 
             firebase.firestore().collection(parsedPath).doc(parsedId).update(value).then(function() {
                 window.unityInstance.SendMessage(parsedObjectName, parsedCallback, "Success: element " + parsedValue + " was removed in " + parsedField);
@@ -351,6 +351,72 @@ mergeInto(LibraryManager.library, {
                         };
                         window.unityInstance.SendMessage(parsedObjectName, parsedCallback, JSON.stringify(result));
                     }
+                })
+                .catch(function(error) {
+                    window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+                });
+
+        } catch (error) {
+            window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+        }
+    },
+
+    // ===== NEW METHODS FOR PUBLIC SHOWCASE =====
+
+    GetDocumentsQuery: function (collectionPath, fieldName, fieldValue, objectName, callback, fallback) {
+        var parsedPath = UTF8ToString(collectionPath);
+        var parsedFieldName = UTF8ToString(fieldName);
+        var parsedFieldValue = UTF8ToString(fieldValue);
+        var parsedObjectName = UTF8ToString(objectName);
+        var parsedCallback = UTF8ToString(callback);
+        var parsedFallback = UTF8ToString(fallback);
+
+        try {
+            firebase.firestore().collection(parsedPath)
+                .where(parsedFieldName, "==", parsedFieldValue)
+                .get()
+                .then(function (querySnapshot) {
+                    var results = [];
+                    querySnapshot.forEach(function(doc) {
+                        results.push({
+                            id: doc.id,
+                            data: JSON.stringify(doc.data())
+                        });
+                    });
+                    
+                    var jsonResult = JSON.stringify({ documents: results });
+                    window.unityInstance.SendMessage(parsedObjectName, parsedCallback, jsonResult);
+                })
+                .catch(function(error) {
+                    window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+                });
+
+        } catch (error) {
+            window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));
+        }
+    },
+
+    GetDocumentsLimit: function (collectionPath, limit, objectName, callback, fallback) {
+        var parsedPath = UTF8ToString(collectionPath);
+        var parsedObjectName = UTF8ToString(objectName);
+        var parsedCallback = UTF8ToString(callback);
+        var parsedFallback = UTF8ToString(fallback);
+
+        try {
+            firebase.firestore().collection(parsedPath)
+                .limit(limit)
+                .get()
+                .then(function (querySnapshot) {
+                    var results = [];
+                    querySnapshot.forEach(function(doc) {
+                        results.push({
+                            id: doc.id,
+                            data: JSON.stringify(doc.data())
+                        });
+                    });
+                    
+                    var jsonResult = JSON.stringify({ documents: results });
+                    window.unityInstance.SendMessage(parsedObjectName, parsedCallback, jsonResult);
                 })
                 .catch(function(error) {
                     window.unityInstance.SendMessage(parsedObjectName, parsedFallback, JSON.stringify(error, Object.getOwnPropertyNames(error)));

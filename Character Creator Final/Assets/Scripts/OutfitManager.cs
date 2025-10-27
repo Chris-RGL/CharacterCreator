@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using System;
 
@@ -230,18 +230,49 @@ public class OutfitManager : MonoBehaviour
     /// </summary>
     public void LoadFromProfileData(List<SavedOutfitData> savedData)
     {
-        if (savedData == null || savedData.Count == 0)
+        // Validate dependencies FIRST
+        if (bodyPartsSelector == null)
         {
-            Debug.Log("No saved outfits to load");
-            // NEW: Still invoke the event even if there are no outfits
+            Debug.LogError("LoadFromProfileData: bodyPartsSelector is NULL! Cannot load outfits. Make sure it's assigned in the Inspector.");
             OnOutfitsLoaded?.Invoke();
             return;
         }
 
+        if (characterBody == null)
+        {
+            Debug.LogError("LoadFromProfileData: characterBody is NULL! Cannot load outfits. Make sure it's assigned in the Inspector.");
+            OnOutfitsLoaded?.Invoke();
+            return;
+        }
+
+        // Clear existing outfits first
         savedOutfits.Clear();
 
+        if (savedData == null)
+        {
+            Debug.LogWarning("LoadFromProfileData: savedData is NULL");
+            outfitCounter = 1;
+            OnOutfitsLoaded?.Invoke();
+            return;
+        }
+
+        if (savedData.Count == 0)
+        {
+            Debug.Log("LoadFromProfileData: savedData list is empty (Count = 0)");
+            outfitCounter = 1;
+            OnOutfitsLoaded?.Invoke();
+            return;
+        }
+
+        Debug.Log($"LoadFromProfileData: Attempting to load {savedData.Count} outfits from Firebase");
+        Debug.Log($"✓ bodyPartsSelector exists: {bodyPartsSelector != null}");
+        Debug.Log($"✓ characterBody exists: {characterBody != null}");
+
+        int successCount = 0;
         foreach (SavedOutfitData data in savedData)
         {
+            Debug.Log($"Loading outfit '{data.outfitName}' with IDs: Body={data.bodyPartId}, Hair={data.hairPartId}, Torso={data.torsoPartId}, Legs={data.legsPartId}");
+
             // Find body parts by their animation IDs
             SO_BodyPart bodyPart = FindBodyPartById(0, data.bodyPartId);
             SO_BodyPart hairPart = FindBodyPartById(1, data.hairPartId);
@@ -252,17 +283,19 @@ public class OutfitManager : MonoBehaviour
             {
                 OutfitData outfit = new OutfitData(data.outfitName, bodyPart, hairPart, torsoPart, legsPart);
                 savedOutfits.Add(outfit);
+                successCount++;
+                Debug.Log($"✓ Successfully loaded outfit '{data.outfitName}'");
             }
             else
             {
-                Debug.LogWarning($"Could not load outfit '{data.outfitName}' - missing body parts");
+                Debug.LogWarning($"✗ Could not load outfit '{data.outfitName}' - Missing body parts: Body={bodyPart != null}, Hair={hairPart != null}, Torso={torsoPart != null}, Legs={legsPart != null}");
             }
         }
 
         // Update counter to avoid name conflicts
         outfitCounter = savedOutfits.Count + 1;
 
-        Debug.Log($"Loaded {savedOutfits.Count} outfits from Firebase");
+        Debug.Log($"Loaded {successCount} of {savedData.Count} outfits from Firebase successfully");
 
         // NEW: Notify that outfits have been loaded
         OnOutfitsLoaded?.Invoke();
@@ -273,18 +306,61 @@ public class OutfitManager : MonoBehaviour
     /// </summary>
     private SO_BodyPart FindBodyPartById(int partIndex, int animationId)
     {
+        // Check if bodyPartsSelector exists
+        if (bodyPartsSelector == null)
+        {
+            Debug.LogError($"FindBodyPartById: bodyPartsSelector is NULL! Cannot find body part at index {partIndex}");
+            return null;
+        }
+
         BodyPartSelection selection = bodyPartsSelector.GetBodyPartSelection(partIndex);
-        if (selection == null) return null;
+
+        if (selection == null)
+        {
+            Debug.LogError($"FindBodyPartById: BodyPartSelection is NULL for index {partIndex}");
+            return null;
+        }
+
+        if (selection.bodyPartOptions == null)
+        {
+            Debug.LogError($"FindBodyPartById: bodyPartOptions array is NULL for index {partIndex}");
+            return null;
+        }
+
+        if (selection.bodyPartOptions.Length == 0)
+        {
+            Debug.LogError($"FindBodyPartById: bodyPartOptions array is EMPTY for index {partIndex}");
+            return null;
+        }
+
+        Debug.Log($"FindBodyPartById: Searching for animation ID {animationId} at part index {partIndex} among {selection.bodyPartOptions.Length} options");
 
         foreach (SO_BodyPart part in selection.bodyPartOptions)
         {
+            if (part == null)
+            {
+                Debug.LogWarning($"FindBodyPartById: Found NULL body part in options at index {partIndex}");
+                continue;
+            }
+
+            Debug.Log($"  Checking: {part.bodyPartName} (ID: {part.bodyPartAnimationID})");
+
             if (part.bodyPartAnimationID == animationId)
             {
+                Debug.Log($"  ✓ MATCH FOUND: {part.bodyPartName} with ID {animationId}");
                 return part;
             }
         }
 
-        Debug.LogWarning($"Could not find body part with ID {animationId} at index {partIndex}");
+        Debug.LogWarning($"Could not find body part with animation ID {animationId} at part index {partIndex}. Available IDs:");
+        foreach (SO_BodyPart part in selection.bodyPartOptions)
+        {
+            if (part != null)
+            {
+                Debug.LogWarning($"  - {part.bodyPartName}: ID {part.bodyPartAnimationID}");
+            }
+        }
+
         return null;
     }
 }

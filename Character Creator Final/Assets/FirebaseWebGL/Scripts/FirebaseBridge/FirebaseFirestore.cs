@@ -39,6 +39,8 @@ namespace FirebaseWebGL.Scripts.FirebaseBridge
         /// <param name="callback"> Name of the method to call when the operation was successful. Method must have signature: void Method(string output) </param>
         /// <param name="fallback"> Name of the method to call when the operation was unsuccessful. Method must have signature: void Method(string output). Will return a serialized FirebaseError object </param>
         [DllImport("__Internal")]
+
+
         public static extern void SetDocument(string collectionPath, string documentId, string value, string objectName,
             string callback,
             string fallback);
@@ -200,5 +202,36 @@ namespace FirebaseWebGL.Scripts.FirebaseBridge
         [DllImport("__Internal")]
         public static extern void QueryDocumentsByField(string collectionPath, string fieldName, string fieldValue,
             string objectName, string callback, string fallback);
+
+        // ===== NEW METHODS FOR PUBLIC SHOWCASE =====
+
+        /// <summary>
+        /// Queries documents in a collection where a field matches a value
+        /// Will return ALL matching documents in JSON array format: {"documents": [{"id": "...", "data": {...}}, ...]}
+        /// Used for searching showcases by email
+        /// </summary>
+        /// <param name="collectionPath"> Collection path </param>
+        /// <param name="fieldName"> Field name to query </param>
+        /// <param name="fieldValue"> Field value to match </param>
+        /// <param name="objectName"> Name of the gameobject to call the callback/fallback of </param>
+        /// <param name="callback"> Name of the method to call when the operation was successful. Method must have signature: void Method(string output) </param>
+        /// <param name="fallback"> Name of the method to call when the operation was unsuccessful. Method must have signature: void Method(string output). Will return a serialized FirebaseError object </param>
+        [DllImport("__Internal")]
+        public static extern void GetDocumentsQuery(string collectionPath, string fieldName, string fieldValue,
+            string objectName, string callback, string fallback);
+
+        /// <summary>
+        /// Gets a limited number of documents from a collection
+        /// Will return documents in JSON array format: {"documents": [{"id": "...", "data": {...}}, ...]}
+        /// Used for browsing all showcases with pagination
+        /// </summary>
+        /// <param name="collectionPath"> Collection path </param>
+        /// <param name="limit"> Maximum number of documents to return </param>
+        /// <param name="objectName"> Name of the gameobject to call the callback/fallback of </param>
+        /// <param name="callback"> Name of the method to call when the operation was successful. Method must have signature: void Method(string output) </param>
+        /// <param name="fallback"> Name of the method to call when the operation was unsuccessful. Method must have signature: void Method(string output). Will return a serialized FirebaseError object </param>
+        [DllImport("__Internal")]
+        public static extern void GetDocumentsLimit(string collectionPath, int limit, string objectName,
+            string callback, string fallback);
     }
 }
