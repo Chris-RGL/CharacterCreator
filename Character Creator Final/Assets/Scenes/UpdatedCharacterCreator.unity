@@ -6017,6 +6017,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b9e21a0bbb2d1c5418101579a8caccc0, type: 2}
     - {fileID: 11400000, guid: 5929c27660ada2c4ca07eb4333a26185, type: 2}
     - {fileID: 11400000, guid: 875afa437c36b4c4485d05bda4e2c596, type: 2}
+    - {fileID: 11400000, guid: fa4aa2e4d10bd92439c0ef87979b0f3c, type: 2}
     bodyPartNameTextComponent: {fileID: 0}
     bodyPartCurrentIndex: 0
   - bodyPartName: Hair
