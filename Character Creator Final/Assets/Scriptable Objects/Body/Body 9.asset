@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Black 3
   bodyPartAnimationID: 9
   bodyPartDescription: Black 3
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: bd9a8efc653c6804191885fc8634ded2, type: 2}
   cachedInventorySprite: {fileID: 1232507458, guid: ba19c9435eac85842abd09ec8fc9995b, type: 3}

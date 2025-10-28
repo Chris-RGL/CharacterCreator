@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Tan 2
   bodyPartAnimationID: 5
   bodyPartDescription: Tan 2
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: dc699a2400580644d90d80b12084a3dd, type: 2}
   cachedInventorySprite: {fileID: 1731984259, guid: ba19c9435eac85842abd09ec8fc9995b, type: 3}

@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Legs 3
   bodyPartAnimationID: 3
   bodyPartDescription: Legs 3
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: a45a7a42800d0b64ea61b05570d58be2, type: 2}
   cachedInventorySprite: {fileID: 1300513986, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}

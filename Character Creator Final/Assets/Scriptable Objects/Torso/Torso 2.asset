@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Dev Shirt
   bodyPartAnimationID: 2
   bodyPartDescription: This is a special shirt given to developers
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: a30b381a0a0919c43bce052eef20523c, type: 2}
   cachedInventorySprite: {fileID: -878508297, guid: 9ac314843729e4a48ad43b40f5120b17, type: 3}

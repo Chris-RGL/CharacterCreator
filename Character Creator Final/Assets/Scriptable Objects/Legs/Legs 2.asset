@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Rainbow Goop Pants
   bodyPartAnimationID: 2
   bodyPartDescription: This is a special developer item
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 233f4a34f0566e24bafc5b3c0b0d0c96, type: 2}
   cachedInventorySprite: {fileID: -1380993642, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}

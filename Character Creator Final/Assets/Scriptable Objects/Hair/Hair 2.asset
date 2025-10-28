@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: Hair 2
   bodyPartAnimationID: 2
   bodyPartDescription: Hair 2
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: 85228e392c8c7234da058d1fc4af40ad, type: 2}
   cachedInventorySprite: {fileID: 1633410238, guid: 24ff353f692ff7746b33c3ed19b4bea0, type: 3}

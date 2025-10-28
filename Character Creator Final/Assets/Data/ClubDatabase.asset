@@ -15,3 +15,4 @@ MonoBehaviour:
   allClubs:
   - {fileID: 11400000, guid: 62fdab2c1f273f24b8aef2a1faee13d1, type: 2}
   - {fileID: 11400000, guid: 492a3409653edbf48a3f3ffef6f4a50b, type: 2}
+  - {fileID: 11400000, guid: c1d06afa665cf984cb0090e4d0d2ab55, type: 2}

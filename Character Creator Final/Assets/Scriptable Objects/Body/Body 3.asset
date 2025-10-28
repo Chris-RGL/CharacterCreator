@@ -15,6 +15,9 @@ MonoBehaviour:
   bodyPartName: White 3
   bodyPartAnimationID: 3
   bodyPartDescription: White 3
+  isUnlockable: 0
+  unlockableID: 
+  clubID: 
   allBodyPartAnimations:
   - {fileID: 7400000, guid: ed281a7566c387a49a2d157a98958f7e, type: 2}
   cachedInventorySprite: {fileID: 1332143697, guid: ba19c9435eac85842abd09ec8fc9995b, type: 3}
