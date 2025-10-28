@@ -297,48 +297,84 @@ public class FirebaseDataManager : MonoBehaviour
     private void ApplyLoadedDataDelayed()
     {
         if (showDebugLogs) Debug.Log("Applying loaded data to character (delayed)...");
-        ApplyLoadedDataToCharacter(currentUserProfile);
+        StartApplyLoadedData(currentUserProfile);
     }
 
-    /// <summary>
-    /// Apply loaded data to character and outfits
-    /// </summary>
-    private void ApplyLoadedDataToCharacter(UserProfileData data)
+    // In FirebaseDataManager.cs
+
+    // 1. Rename ApplyLoadedDataToCharacter to start the process (e.g., StartApplyLoadedData)
+    private void StartApplyLoadedData(UserProfileData data)
     {
         if (data == null)
         {
             Debug.LogError("Cannot apply data: UserProfileData is null");
-            // ✨ CLEAR LOADING FLAG
             isLoadingData = false;
             return;
         }
 
+        // Use a coroutine to wait for dependencies before applying data
+        StartCoroutine(ApplyLoadedDataRoutine(data));
+    }
+
+    // 2. Implement the Coroutine to wait for dependencies
+    private System.Collections.IEnumerator ApplyLoadedDataRoutine(UserProfileData data)
+    {
+        if (showDebugLogs) Debug.Log($"Applying loaded data to character (delayed/waiting)...");
+
         // ✨ ENSURE LOADING FLAG IS SET
         isLoadingData = true;
 
-        try
+        // --- NEW: Wait for dependencies ---
+        BodyPartsSelector bodyPartsSelector = null;
+        int maxWaitFrames = 300; // Cap the wait to prevent endless loops (e.g., 5 seconds at 60 FPS)
+        int framesWaited = 0;
+
+        // Wait until BodyPartsSelector is found or we hit the frame limit
+        while (bodyPartsSelector == null && framesWaited < maxWaitFrames)
         {
-            if (showDebugLogs) Debug.Log("Applying character appearance...");
-
-            // Find the BodyPartsSelector in the scene
-            BodyPartsSelector bodyPartsSelector = FindObjectOfType<BodyPartsSelector>();
-
+            bodyPartsSelector = FindObjectOfType<BodyPartsSelector>();
             if (bodyPartsSelector == null)
             {
-                Debug.LogWarning("BodyPartsSelector not found in scene! Character appearance not applied.");
+                if (showDebugLogs && framesWaited % 60 == 0) // Log less frequently
+                {
+                    Debug.Log("Waiting for BodyPartsSelector to initialize...");
+                }
+                framesWaited++;
+                yield return null; // Wait for the next frame
             }
-            else
+        }
+
+        // If the selector is still null after waiting, log the failure and stop
+        if (bodyPartsSelector == null)
+        {
+            Debug.LogError("BodyPartsSelector not found after max wait time! Character appearance not applied.");
+            // We still need to clear the loading flag in the failure case
+            isLoadingData = false;
+            yield break; // Exit the coroutine
+        }
+        // --- END: Wait for dependencies ---
+
+
+        try
+        {
+            if (showDebugLogs) Debug.Log($"BodyPartsSelector found after {framesWaited} frames. Applying character appearance...");
+
+            // Note: The null check here is no longer strictly necessary because of the while loop above, 
+            // but it doesn't hurt for safety. The 'else' block below is now unreachable.
             {
                 // Apply each body part by its animation ID
                 ApplyBodyPartById(0, data.currentBodyPartId, bodyPartsSelector);  // Body
-                ApplyBodyPartById(1, data.currentHairPartId, bodyPartsSelector);   // Hair
-                ApplyBodyPartById(2, data.currentTorsoPartId, bodyPartsSelector);  // Torso
-                ApplyBodyPartById(3, data.currentLegsPartId, bodyPartsSelector);   // Legs
+                ApplyBodyPartById(1, data.currentHairPartId, bodyPartsSelector);  // Hair
+                ApplyBodyPartById(2, data.currentTorsoPartId, bodyPartsSelector); // Torso
+                ApplyBodyPartById(3, data.currentLegsPartId, bodyPartsSelector);  // Legs
+
+                if (showDebugLogs) Debug.Log("Syncing UI with loaded character appearance.");
+                bodyPartsSelector.SyncUIWithCharacterBody();
 
                 if (showDebugLogs) Debug.Log("Character appearance applied successfully");
             }
 
-            // Load saved outfits
+            // Load saved outfits (You can similarly add a wait here if OutfitManager is also delayed)
             if (OutfitManager.Instance != null)
             {
                 if (showDebugLogs) Debug.Log("Loading saved outfits...");
@@ -349,7 +385,7 @@ public class FirebaseDataManager : MonoBehaviour
                 Debug.LogWarning("OutfitManager not found in scene!");
             }
 
-            // Load showcase pedestals
+            // Load showcase pedestals (Same here for ShowcaseManager)
             LoadShowcasePedestals();
         }
         finally

@@ -125,8 +125,7 @@ public class AdminUnlockManager : MonoBehaviour
 
         // Use AddElementInArrayField - perfect for adding to unlockedItems array!
         // This method won't add duplicates, which is exactly what we want
-        // IMPORTANT: The value must be JSON-encoded (wrapped in quotes for strings)
-        string jsonValue = $"\"{currentItemID}\"";  // Wrap in quotes for JSON string
+        string jsonValue = currentItemID;
         
         FirebaseFirestore.AddElementInArrayField(
             COLLECTION_PATH,
