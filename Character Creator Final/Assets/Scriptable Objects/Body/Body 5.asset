@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56554f0f28e3174b9b0f26242568028, type: 3}
   m_Name: Body 5
   m_EditorClassIdentifier: 
-  bodyPartName: Tan 2
+  bodyPartName: Medium 2
   bodyPartAnimationID: 5
-  bodyPartDescription: Tan 2
+  bodyPartDescription: Medium 2
   isUnlockable: 0
   unlockableID: 
   clubID: 
