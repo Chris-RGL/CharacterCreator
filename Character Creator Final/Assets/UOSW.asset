@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b49047b948e75a540a59c47116e5952d, type: 3}
+  m_Name: UOSW
+  m_EditorClassIdentifier: 
+  clubID: club_dcf80184
+  clubName: UOSW
+  clubDescription: 'We are a union of student workers on the UO campus fighting for
+    higher wages, better working conditions and an equal voice in the workplace.
+    In bargaining with the University of Oregon, our union won the first wall-to-wall
+    undergrad contract of any public institution in the country. We are represented
+    nationally by the United Auto Workers union. '
+  clubLogo: {fileID: 21300000, guid: f25d9a062b754b5438e39f335a8be15d, type: 3}
+  building: 
+  floor: 
+  room: 
+  contactInfo: uostudentworkers@gmail.com
+  isActive: 1
+  websiteURL: 
+  clubThemeColor: {r: 1, g: 1, b: 1, a: 1}
