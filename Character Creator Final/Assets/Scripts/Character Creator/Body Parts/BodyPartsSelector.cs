@@ -380,6 +380,34 @@ public class BodyPartsSelector : MonoBehaviour
         return allParts.ToArray();
     }
 
+    /// <summary>
+    /// Find a body part by animation ID in a specific category (UNFILTERED - includes locked items)
+    /// Used by showcase viewing to display other users' items regardless of viewer's unlock status
+    /// </summary>
+    /// <param name="partIndex">Body part category (0=body, 1=hair, 2=torso, 3=legs)</param>
+    /// <param name="animationId">The bodyPartAnimationID to search for</param>
+    /// <returns>The body part if found, null otherwise</returns>
+    public SO_BodyPart FindBodyPartByIdUnfiltered(int partIndex, int animationId)
+    {
+        if (partIndex < 0 || partIndex >= bodyPartSelections.Length)
+            return null;
+
+        // Search in ORIGINAL unfiltered list
+        SO_BodyPart[] unfilteredOptions = originalBodyPartOptions.ContainsKey(partIndex)
+            ? originalBodyPartOptions[partIndex]
+            : bodyPartSelections[partIndex].bodyPartOptions;
+
+        foreach (SO_BodyPart part in unfilteredOptions)
+        {
+            if (part != null && part.bodyPartAnimationID == animationId)
+            {
+                return part;
+            }
+        }
+
+        return null;
+    }
+
     private bool ValidateIndexValue(int partIndex)
     {
         if (partIndex > bodyPartSelections.Length || partIndex < 0)

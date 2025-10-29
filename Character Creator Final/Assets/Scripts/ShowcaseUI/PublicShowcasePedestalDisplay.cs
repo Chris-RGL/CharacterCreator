@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 public class PublicShowcasePedestalDisplay : MonoBehaviour
@@ -115,21 +115,8 @@ public class PublicShowcasePedestalDisplay : MonoBehaviour
             return null;
         }
 
-        BodyPartSelection selection = selector.GetBodyPartSelection(partIndex);
-        if (selection == null || selection.bodyPartOptions == null)
-        {
-            return null;
-        }
-
-        foreach (SO_BodyPart part in selection.bodyPartOptions)
-        {
-            if (part != null && part.bodyPartAnimationID == animationId)
-            {
-                return part;
-            }
-        }
-
-        return null;
+        // ✨ FIXED: Use UNFILTERED lookup to show all items regardless of viewer's unlock status
+        return selector.FindBodyPartByIdUnfiltered(partIndex, animationId);
     }
 
     private string GetCombinedDescription(SO_BodyPart body, SO_BodyPart hair, SO_BodyPart torso, SO_BodyPart legs)

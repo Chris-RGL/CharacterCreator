@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using System;
 
@@ -119,22 +119,8 @@ public class ShowcaseSearchResultCell : MonoBehaviour
             return null;
         }
 
-        BodyPartSelection selection = selector.GetBodyPartSelection(partIndex);
-        if (selection == null || selection.bodyPartOptions == null)
-        {
-            return null;
-        }
-
-        // Search for matching animation ID
-        foreach (SO_BodyPart part in selection.bodyPartOptions)
-        {
-            if (part != null && part.bodyPartAnimationID == animationId)
-            {
-                return part;
-            }
-        }
-
-        return null;
+        // ✨ FIXED: Use UNFILTERED lookup to show all items regardless of viewer's unlock status
+        return selector.FindBodyPartByIdUnfiltered(partIndex, animationId);
     }
 
     private void ShowEmptyState()
