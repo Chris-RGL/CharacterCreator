@@ -201,13 +201,14 @@ public class FirebaseAuthManager : MonoBehaviour
             currentUserEmail = result.Replace("Success: signed up for ", "");
         }
 
-        ShowMessage("Account created successfully!");
+        ShowMessage("Account created successfully! Setting up your profile...");
 
-        // Switch to login panel after successful registration
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.OpenLoginPanel();
-        }
+        // ✨ FIX: Don't switch to login panel - Firebase keeps the user signed in after signup
+        // OnUserSignedIn will fire automatically, which will:
+        // 1. Initialize user data in Firestore (creating the profile document)
+        // 2. Load the character scene
+
+        if (showDebugLogs) Debug.Log("Waiting for OnUserSignedIn callback to initialize user data...");
     }
 
     void OnSignUpFailed(string error)

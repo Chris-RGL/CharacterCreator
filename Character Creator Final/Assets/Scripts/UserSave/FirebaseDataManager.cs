@@ -186,7 +186,8 @@ public class FirebaseDataManager : MonoBehaviour
         try
         {
             // Check if document exists
-            if (string.IsNullOrEmpty(jsonData) || jsonData == "{}")
+            // Firestore returns "null" (as a string) or empty/null for non-existent documents
+            if (string.IsNullOrEmpty(jsonData) || jsonData == "{}" || jsonData == "null")
             {
                 // New user - create default profile
                 if (showDebugLogs) Debug.Log("No existing data found. Creating new profile.");
