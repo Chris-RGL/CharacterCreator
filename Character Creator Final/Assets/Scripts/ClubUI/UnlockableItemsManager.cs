@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -46,7 +46,11 @@ public class UnlockableItemsManager : MonoBehaviour
             {
                 if (!string.IsNullOrEmpty(id))
                 {
-                    unlockedItems.Add(id);
+                    // 🔑 CRITICAL FIX: Trim the leading and trailing double quotes ("") from the string.
+                    // This ensures that improperly saved IDs like "\"a3280f45\"" are correctly loaded 
+                    // as "a3280f45" for the client-side check.
+                    string cleanedId = id.TrimStart('"').TrimEnd('"');
+                    unlockedItems.Add(cleanedId);
                 }
             }
             Debug.Log($"UnlockableItemsManager: Loaded {unlockedItems.Count} unlocked items from Firebase");
@@ -62,6 +66,7 @@ public class UnlockableItemsManager : MonoBehaviour
         // Log all loaded items for debugging
         if (unlockedItems.Count > 0)
         {
+            // Note: unlockedItems now contains the clean IDs
             Debug.Log($"UnlockableItemsManager: Loaded items: {string.Join(", ", unlockedItems)}");
         }
     }
